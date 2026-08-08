@@ -1,0 +1,418 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}
+Fees | {{ student.first_name }} {{ student.last_name }}
+{% endblock %}
+
+{% block content %}
+
+<!-- ========================= -->
+<!-- PAGE HEADER -->
+<!-- ========================= -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2>Fee Management</h2>
+
+        <p class="text-muted mb-0">
+            {{ student.first_name }}
+            {{ student.last_name }}
+            —
+            {{ student.student_id }}
+        </p>
+    </div>
+
+    <div>
+
+        <a href="{% url 'students:detail' student_id=student.student_id %}"
+           class="btn btn-secondary">
+            ← Student Profile
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- ========================= -->
+<!-- STUDENT INFORMATION -->
+<!-- ========================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header bg-dark text-white">
+
+        <h5 class="mb-0">
+            Student Information
+        </h5>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-3">
+
+                <strong>Student ID</strong>
+
+                <div>
+                    {{ student.student_id }}
+                </div>
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <strong>Roll Number</strong>
+
+                <div>
+
+                    <span class="badge bg-dark">
+                        {{ student.get_roll_number }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <strong>Department</strong>
+
+                <div>
+                    {{ student.department }}
+                </div>
+
+            </div>
+
+
+            <div class="col-md-3">
+
+                <strong>Semester</strong>
+
+                <div>
+
+                    <span class="badge bg-primary">
+                        Semester {{ semester }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ========================= -->
+<!-- FEE SUMMARY -->
+<!-- ========================= -->
+
+<div class="row mb-4">
+
+
+    <!-- TOTAL FEE -->
+
+    <div class="col-md-4 mb-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h6 class="text-muted">
+                    Semester Fee
+                </h6>
+
+                <h3 class="mb-0">
+
+                    Rs. {{ total_fee|floatformat:2 }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TOTAL PAID -->
+
+    <div class="col-md-4 mb-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h6 class="text-muted">
+                    Total Paid
+                </h6>
+
+                <h3 class="text-success mb-0">
+
+                    Rs. {{ total_paid|floatformat:2 }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- REMAINING -->
+
+    <div class="col-md-4 mb-3">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-body">
+
+                <h6 class="text-muted">
+                    Remaining
+                </h6>
+
+                <h3
+                    class="
+                    {% if remaining <= 0 %}
+                        text-success
+                    {% else %}
+                        text-danger
+                    {% endif %}
+                    mb-0
+                    "
+                >
+
+                    Rs. {{ remaining|floatformat:2 }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ========================= -->
+<!-- PAYMENT STATUS -->
+<!-- ========================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <div>
+
+                <h5 class="mb-2">
+                    Payment Status
+                </h5>
+
+
+                {% if status == "PAID" %}
+
+                    <span class="badge bg-success">
+                        PAID
+                    </span>
+
+
+                {% elif status == "PARTIAL" %}
+
+                    <span class="badge bg-warning text-dark">
+                        PARTIAL PAYMENT
+                    </span>
+
+
+                {% else %}
+
+                    <span class="badge bg-danger">
+                        UNPAID
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if remaining > 0 %}
+
+                <a
+                    href="{% url 'fees:make_payment' student_id=student.student_id %}"
+                    class="btn btn-primary"
+                >
+
+                    + Make Payment
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ========================= -->
+<!-- PAYMENT HISTORY -->
+<!-- ========================= -->
+
+<div class="card shadow-sm">
+
+    <div class="card-header bg-dark text-white">
+
+        <h5 class="mb-0">
+            Payment History
+        </h5>
+
+    </div>
+
+
+    <div class="card-body">
+
+        {% if payments %}
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>
+                                Date
+                            </th>
+
+                            <th>
+                                Amount
+                            </th>
+
+                            <th>
+                                Payment Method
+                            </th>
+
+                            <th>
+                                Transaction / Reference ID
+                            </th>
+
+                            <th>
+                                Remarks
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for payment in payments %}
+
+                            <tr>
+
+                                <!-- DATE -->
+
+                                <td>
+
+                                    {{ payment.payment_date|date:"M d, Y" }}
+
+                                </td>
+
+
+                                <!-- AMOUNT -->
+
+                                <td>
+
+                                    <strong>
+                                        Rs. {{ payment.amount|floatformat:2 }}
+                                    </strong>
+
+                                </td>
+
+
+                                <!-- PAYMENT METHOD -->
+
+                                <td>
+
+                                    {{ payment.get_payment_method_display }}
+
+                                </td>
+
+
+                                <!-- TRANSACTION ID -->
+
+                                <td>
+
+                                    {% if payment.transaction_id %}
+
+                                        <code>
+                                            {{ payment.transaction_id }}
+                                        </code>
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- REMARKS -->
+
+                                <td>
+
+                                    {% if payment.remarks %}
+
+                                        {{ payment.remarks }}
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+        {% else %}
+
+            <div class="alert alert-info mb-0">
+
+                No payments have been recorded
+                for this semester.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+{% endblock %}

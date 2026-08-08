@@ -1,0 +1,103 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Students | Smart Campus{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2>Students</h2>
+
+    <a href="{% url 'students:add' %}" class="btn btn-primary">
+        + Add Student
+    </a>
+
+</div>
+
+{% if students %}
+
+<div class="table-responsive">
+
+    <table class="table table-bordered table-hover align-middle">
+
+        <thead class="table-dark">
+            <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Roll Number</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Blood Group</th>
+                <th>Department</th>
+                <th>Semester</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for student in students %}
+
+            <tr>
+
+                <!-- Student ID -->
+                <td>
+                    <a href="{% url 'students:detail' student_id=student.student_id %}">
+                        {{ student.student_id }}
+                    </a>
+                </td>
+
+                <!-- Name -->
+                <td>
+                    {{ student.first_name }}
+                    {{ student.last_name }}
+                </td>
+
+                <!-- Roll Number -->
+                <td>
+                    <strong>{{ student.get_roll_number }}</strong>
+                </td>
+
+                <!-- Email -->
+                <td>
+                    {{ student.email }}
+                </td>
+
+                <!-- Phone -->
+                <td>
+                    {{ student.phone }}
+                </td>
+
+                <!-- Blood Group -->
+                <td>
+                    <strong>{{ student.blood_group }}</strong>
+                </td>
+
+                <!-- Department -->
+                <td>
+                    {{ student.department }}
+                </td>
+
+                <!-- Semester -->
+                <td>
+                    {{ student.semester }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+    No students have been registered yet.
+</div>
+
+{% endif %}
+
+{% endblock %}

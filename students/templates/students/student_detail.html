@@ -1,0 +1,729 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}
+{{ student.first_name }} {{ student.last_name }} | Smart Campus
+{% endblock %}
+
+{% block content %}
+
+
+<!-- ========================================= -->
+<!-- PAGE HEADER -->
+<!-- ========================================= -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+
+        <h2 class="mb-1">
+            Student Details
+        </h2>
+
+        <p class="text-muted mb-0">
+            Complete student profile
+        </p>
+
+    </div>
+
+
+    <div>
+
+        <a
+            href="{% url 'students:list' %}"
+            class="btn btn-secondary"
+        >
+            ← Back to Students
+        </a>
+
+        <a
+            href="{% url 'students:edit' student_id=student.student_id %}"
+            class="btn btn-warning"
+        >
+            Edit Student
+        </a>
+
+    </div>
+
+</div>
+
+
+
+<!-- ========================================= -->
+<!-- STUDENT HEADER -->
+<!-- ========================================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header bg-dark text-white">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <div>
+
+                <h4 class="mb-0">
+
+                    {{ student.first_name }}
+                    {{ student.last_name }}
+
+                </h4>
+
+                <small>
+                    Student ID: {{ student.student_id }}
+                </small>
+
+            </div>
+
+
+            <span class="badge
+
+                {% if student.status == 'ACTIVE' %}
+
+                    bg-success
+
+                {% elif student.status == 'GRADUATED' %}
+
+                    bg-primary
+
+                {% else %}
+
+                    bg-secondary
+
+                {% endif %}
+
+            ">
+
+                {{ student.get_status_display }}
+
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ========================================= -->
+<!-- PERSONAL INFORMATION -->
+<!-- ========================================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+
+        <h5 class="mb-0">
+            Personal Information
+        </h5>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row">
+
+
+            <!-- STUDENT ID -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Student ID
+                </strong>
+
+                <div>
+                    {{ student.student_id }}
+                </div>
+
+            </div>
+
+
+            <!-- ROLL NUMBER -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Roll Number
+                </strong>
+
+                <div>
+
+                    <span class="badge bg-dark">
+
+                        {{ student.get_roll_number }}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- FULL NAME -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Full Name
+                </strong>
+
+                <div>
+
+                    {{ student.first_name }}
+                    {{ student.last_name }}
+
+                </div>
+
+            </div>
+
+
+            <!-- DATE OF BIRTH -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Date of Birth
+                </strong>
+
+                <div>
+
+                    {% if student.date_of_birth %}
+
+                        {{ student.date_of_birth|date:"F d, Y" }}
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            Not provided
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- AGE -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Age
+                </strong>
+
+                <div>
+
+                    {% if student.date_of_birth %}
+
+                        {{ student.calculate_age }} years
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            Not available
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- BLOOD GROUP -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Blood Group
+                </strong>
+
+                <div>
+
+                    {% if student.blood_group %}
+
+                        <span class="badge bg-danger">
+
+                            {{ student.blood_group }}
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            Not provided
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ========================================= -->
+<!-- ACADEMIC INFORMATION -->
+<!-- ========================================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+
+        <h5 class="mb-0">
+            Academic Information
+        </h5>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row">
+
+
+            <!-- DEPARTMENT -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Department
+                </strong>
+
+                <div>
+                    {{ student.department }}
+                </div>
+
+            </div>
+
+
+            <!-- CURRENT SEMESTER -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Current Semester
+                </strong>
+
+                <div>
+
+                    <span class="badge bg-primary">
+
+                        Semester {{ student.semester }}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- ADMISSION DATE -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Admission Date
+                </strong>
+
+                <div>
+
+                    {{ student.admission_date|date:"F d, Y" }}
+
+                </div>
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Status
+                </strong>
+
+                <div>
+
+                    {{ student.get_status_display }}
+
+                </div>
+
+            </div>
+
+
+            <!-- LEAVING DATE -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Leaving Date
+                </strong>
+
+                <div>
+
+                    {% if student.leaving_date %}
+
+                        {{ student.leaving_date|date:"F d, Y" }}
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            —
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ========================================= -->
+<!-- CONTACT INFORMATION -->
+<!-- ========================================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+
+        <h5 class="mb-0">
+            Contact Information
+        </h5>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row">
+
+
+            <!-- EMAIL -->
+
+            <div class="col-md-6 mb-3">
+
+                <strong>
+                    Email
+                </strong>
+
+                <div>
+
+                    <a href="mailto:{{ student.email }}">
+
+                        {{ student.email }}
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- PHONE -->
+
+            <div class="col-md-6 mb-3">
+
+                <strong>
+                    Phone
+                </strong>
+
+                <div>
+
+                    <a href="tel:{{ student.phone }}">
+
+                        {{ student.phone }}
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ========================================= -->
+<!-- ADDRESS INFORMATION -->
+<!-- ========================================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+
+        <h5 class="mb-0">
+            Address Information
+        </h5>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row">
+
+
+            <!-- PERMANENT ADDRESS -->
+
+            <div class="col-md-6 mb-3">
+
+                <strong>
+                    Permanent Address
+                </strong>
+
+                <div class="mt-1">
+
+                    {% if student.permanent_address %}
+
+                        {{ student.permanent_address }}
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            Not provided
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- TEMPORARY ADDRESS -->
+
+            <div class="col-md-6 mb-3">
+
+                <strong>
+                    Temporary Address
+                </strong>
+
+                <div class="mt-1">
+
+                    {% if student.temporary_address %}
+
+                        {{ student.temporary_address }}
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            Not provided
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ========================================= -->
+<!-- GUARDIAN INFORMATION -->
+<!-- ========================================= -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+
+        <h5 class="mb-0">
+            Guardian Information
+        </h5>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row">
+
+
+            <!-- GUARDIAN NAME -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Guardian Name
+                </strong>
+
+                <div>
+
+                    {% if student.guardian_name %}
+
+                        {{ student.guardian_name }}
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            Not provided
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- RELATIONSHIP -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Relationship
+                </strong>
+
+                <div>
+
+                    {% if student.guardian_relationship %}
+
+                        {{ student.guardian_relationship }}
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            Not provided
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- GUARDIAN PHONE -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Guardian Phone
+                </strong>
+
+                <div>
+
+                    {% if student.guardian_phone %}
+
+                        {{ student.guardian_phone }}
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            Not provided
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- OCCUPATION -->
+
+            <div class="col-md-4 mb-3">
+
+                <strong>
+                    Occupation
+                </strong>
+
+                <div>
+
+                    {% if student.guardian_occupation %}
+
+                        {{ student.guardian_occupation }}
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            Not provided
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ========================================= -->
+<!-- ACTION BUTTONS -->
+<!-- ========================================= -->
+
+<div class="d-flex gap-2 mb-4">
+
+
+    <a
+        href="{% url 'students:edit' student_id=student.student_id %}"
+        class="btn btn-warning"
+    >
+        Edit Student
+    </a>
+
+
+    <a
+        href="{% url 'fees:student_fee' student_id=student.student_id %}"
+        class="btn btn-success"
+    >
+        Fees
+    </a>
+
+
+    <a
+        href="{% url 'results:student_result' student_id=student.student_id %}"
+        class="btn btn-primary"
+    >
+        Results
+    </a>
+
+
+    <a
+        href="{% url 'students:list' %}"
+        class="btn btn-secondary"
+    >
+        Back to Students
+    </a>
+
+
+</div>
+
+
+{% endblock %}

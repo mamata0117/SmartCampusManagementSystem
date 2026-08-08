@@ -1,0 +1,350 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}
+{{ teacher.first_name }} {{ teacher.last_name }} | Smart Campus
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="mb-1">Teacher Details</h2>
+
+        <p class="text-muted mb-0">
+            Complete teacher profile
+        </p>
+    </div>
+
+    <a
+        href="{% url 'teachers:list' %}"
+        class="btn btn-secondary"
+    >
+        ← Back to Teachers
+    </a>
+
+</div>
+
+
+<!-- HEADER -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header bg-dark text-white">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <div>
+
+                <h4 class="mb-0">
+                    {{ teacher.first_name }}
+                    {{ teacher.last_name }}
+                </h4>
+
+                <small>
+                    Teacher ID: {{ teacher.teacher_id }}
+                </small>
+
+            </div>
+
+
+            {% if teacher.role == "HOD" %}
+
+                <span class="badge bg-warning text-dark">
+                    Head of Department
+                </span>
+
+            {% else %}
+
+                <span class="badge bg-primary">
+                    Teacher
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- PERSONAL INFORMATION -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+
+        <h5 class="mb-0">
+            Personal Information
+        </h5>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-4 mb-3">
+
+                <strong>Teacher ID</strong>
+
+                <div>
+                    {{ teacher.teacher_id }}
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4 mb-3">
+
+                <strong>Full Name</strong>
+
+                <div>
+                    {{ teacher.first_name }}
+                    {{ teacher.last_name }}
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4 mb-3">
+
+                <strong>Date of Birth</strong>
+
+                <div>
+
+                    {% if teacher.date_of_birth %}
+                        {{ teacher.date_of_birth|date:"F d, Y" }}
+                    {% else %}
+                        —
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4 mb-3">
+
+                <strong>Age</strong>
+
+                <div>
+
+                    {% if teacher.calculate_age %}
+                        {{ teacher.calculate_age }} years
+                    {% else %}
+                        —
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4 mb-3">
+
+                <strong>Department</strong>
+
+                <div>
+                    {{ teacher.department }}
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4 mb-3">
+
+                <strong>Role</strong>
+
+                <div>
+
+                    {% if teacher.role == "HOD" %}
+
+                        <span class="badge bg-warning text-dark">
+                            Head of Department
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-primary">
+                            Teacher
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- PROFESSIONAL INFORMATION -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+
+        <h5 class="mb-0">
+            Professional Information
+        </h5>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+
+                <strong>Qualification</strong>
+
+                <div>
+                    {{ teacher.qualification|default:"—" }}
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6 mb-3">
+
+                <strong>Specialization</strong>
+
+                <div>
+                    {{ teacher.specialization|default:"—" }}
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6 mb-3">
+
+                <strong>Joining Date</strong>
+
+                <div>
+                    {{ teacher.joining_date|date:"F d, Y" }}
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6 mb-3">
+
+                <strong>Status</strong>
+
+                <div>
+
+                    {% if teacher.status == "ACTIVE" %}
+
+                        <span class="badge bg-success">
+                            Active
+                        </span>
+
+                    {% elif teacher.status == "ON_LEAVE" %}
+
+                        <span class="badge bg-warning text-dark">
+                            On Leave
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-secondary">
+                            Left College
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CONTACT -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header">
+
+        <h5 class="mb-0">
+            Contact Information
+        </h5>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+
+                <strong>Email</strong>
+
+                <div>
+
+                    <a href="mailto:{{ teacher.email }}">
+                        {{ teacher.email }}
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6 mb-3">
+
+                <strong>Phone</strong>
+
+                <div>
+
+                    <a href="tel:{{ teacher.phone }}">
+                        {{ teacher.phone }}
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-12 mb-3">
+
+                <strong>Address</strong>
+
+                <div>
+                    {{ teacher.address|default:"—" }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="d-flex gap-2">
+
+    <a
+        href="{% url 'teachers:list' %}"
+        class="btn btn-secondary"
+    >
+        ← Back to Teachers
+    </a>
+
+</div>
+
+{% endblock %}

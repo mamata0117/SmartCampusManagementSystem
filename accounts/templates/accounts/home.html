@@ -1,15 +1,526 @@
 {% extends "accounts/base.html" %}
 
+{% block title %}
+Smart Campus | Dashboard
+{% endblock %}
+
 {% block content %}
 
-<div class="homepage">
+<style>
 
-    <h1>Smart Campus Management System</h1>
+    .dashboard-hero {
+        background: linear-gradient(135deg, #0d6efd, #6610f2);
+        border-radius: 22px;
+        padding: 45px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(13, 110, 253, 0.25);
+    }
 
-    <p>
-        A modern platform for managing students, teachers,
-        notices, events, attendance, and CampusAI.
+    .dashboard-hero::before {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.08);
+        right: -80px;
+        top: -100px;
+    }
+
+    .dashboard-hero::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.06);
+        right: 120px;
+        bottom: -100px;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-title {
+        font-size: 2.7rem;
+        font-weight: 700;
+    }
+
+    .hero-subtitle {
+        opacity: 0.9;
+        font-size: 1.05rem;
+    }
+
+    .welcome-badge {
+        background: rgba(255,255,255,0.18);
+        border: 1px solid rgba(255,255,255,0.3);
+        padding: 10px 18px;
+        border-radius: 50px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .dashboard-card {
+        border: none;
+        border-radius: 18px;
+        transition: all 0.25s ease;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.12) !important;
+    }
+
+    .stat-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .quick-card {
+        border-radius: 18px;
+        transition: all 0.25s ease;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .quick-card:hover {
+        transform: translateY(-5px);
+        color: inherit;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.12) !important;
+    }
+
+    .quick-icon {
+        width: 55px;
+        height: 55px;
+        margin: 0 auto 15px auto;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        background: #f1f3f5;
+        color: #495057;
+    }
+
+    .section-title {
+        font-weight: 700;
+        font-size: 1.4rem;
+    }
+
+</style>
+
+
+<!-- ================= HERO ================= -->
+
+<div class="dashboard-hero mb-5">
+
+    <div class="hero-content">
+
+        <span class="welcome-badge mb-3">
+            Welcome back
+        </span>
+
+        <h1 class="hero-title mt-3">
+
+            {% if student %}
+
+                Welcome, {{ student.first_name }} {{ student.last_name }}!
+
+            {% else %}
+
+                Welcome, {{ user.first_name }}!
+
+            {% endif %}
+
+        </h1>
+
+        <p class="hero-subtitle mb-4">
+            Your Smart Campus dashboard is ready.
+            Manage your academic activities from one place.
+        </p>
+
+        <div>
+
+            {% if student %}
+
+                <span class="badge bg-light text-dark px-3 py-2 me-2">
+                    {{ student.student_id }}
+                </span>
+
+            {% else %}
+
+                <span class="badge bg-light text-dark px-3 py-2 me-2">
+                    {{ user.username }}
+                </span>
+
+            {% endif %}
+
+            <span class="badge bg-light text-dark px-3 py-2">
+                Smart Campus
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= STATISTICS ================= -->
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <h3 class="section-title mb-0">
+        Campus Overview
+    </h3>
+
+    <span class="text-muted small">
+        Your campus at a glance
+    </span>
+
+</div>
+
+
+<div class="row g-4 mb-5">
+
+
+    <!-- STUDENTS -->
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="card dashboard-card shadow-sm">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div>
+
+                        <p class="text-muted mb-2">
+                            Students
+                        </p>
+
+                        <h2 class="fw-bold mb-0">
+                            {{ student_count|default:"0" }}
+                        </h2>
+
+                    </div>
+
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                        ST
+                    </div>
+
+                </div>
+
+                <div class="mt-3">
+
+                    <span class="text-primary small fw-semibold">
+                        Total enrolled students
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TEACHERS -->
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="card dashboard-card shadow-sm">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div>
+
+                        <p class="text-muted mb-2">
+                            Teachers
+                        </p>
+
+                        <h2 class="fw-bold mb-0">
+                            {{ teacher_count|default:"0" }}
+                        </h2>
+
+                    </div>
+
+                    <div class="stat-icon bg-success bg-opacity-10 text-success">
+                        TC
+                    </div>
+
+                </div>
+
+                <div class="mt-3">
+
+                    <span class="text-success small fw-semibold">
+                        Faculty members
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- COURSES -->
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="card dashboard-card shadow-sm">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div>
+
+                        <p class="text-muted mb-2">
+                            Courses
+                        </p>
+
+                        <h2 class="fw-bold mb-0">
+                            {{ course_count|default:"0" }}
+                        </h2>
+
+                    </div>
+
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                        CS
+                    </div>
+
+                </div>
+
+                <div class="mt-3">
+
+                    <span class="text-warning small fw-semibold">
+                        Available courses
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ATTENDANCE -->
+
+    <div class="col-md-6 col-xl-3">
+
+        <div class="card dashboard-card shadow-sm">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div>
+
+                        <p class="text-muted mb-2">
+                            Attendance
+                        </p>
+
+                        <h2 class="fw-bold mb-0">
+                            {{ attendance_percentage|default:"0" }}%
+                        </h2>
+
+                    </div>
+
+                    <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+                        AT
+                    </div>
+
+                </div>
+
+                <div class="mt-3">
+
+                    <span class="text-danger small fw-semibold">
+                        Overall attendance
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= QUICK ACCESS ================= -->
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <h3 class="section-title mb-0">
+        Quick Access
+    </h3>
+
+    <span class="text-muted small">
+        Frequently used services
+    </span>
+
+</div>
+
+
+<div class="row g-4">
+
+
+    <!-- ATTENDANCE -->
+
+    <div class="col-md-6 col-lg-3">
+
+        <a href="/attendance/student/"
+           class="card quick-card shadow-sm h-100">
+
+            <div class="card-body p-4 text-center">
+
+                <div class="quick-icon">
+                    AT
+                </div>
+
+                <h5 class="fw-bold">
+                    My Attendance
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    View your attendance records
+                </p>
+
+            </div>
+
+        </a>
+
+    </div>
+
+
+    <!-- RESULTS -->
+
+    <div class="col-md-6 col-lg-3">
+
+        <a href="/results/"
+           class="card quick-card shadow-sm h-100">
+
+            <div class="card-body p-4 text-center">
+
+                <div class="quick-icon">
+                    RS
+                </div>
+
+                <h5 class="fw-bold">
+                    My Results
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Check grades and academic results
+                </p>
+
+            </div>
+
+        </a>
+
+    </div>
+
+
+    <!-- FEES -->
+
+    <div class="col-md-6 col-lg-3">
+
+        <a href="{% url 'fees:student_fee' student_id=student.student_id %}"
+         class="card quick-card shadow-sm h-100">
+
+
+            <div class="card-body p-4 text-center">
+
+                <div class="quick-icon">
+                    FP
+                </div>
+
+                <h5 class="fw-bold">
+                    Fees & Payments
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    View fees and payment history
+                </p>
+
+            </div>
+
+        </a>
+
+    </div>
+
+
+    <!-- PROFILE -->
+
+    <div class="col-md-6 col-lg-3">
+
+        <a href="{% url 'students:my_profile' %}"
+           class="card quick-card shadow-sm h-100">
+
+            <div class="card-body p-4 text-center">
+
+                <div class="quick-icon">
+                    PR
+                </div>
+
+                <h5 class="fw-bold">
+                    My Profile
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    View your student information
+                </p>
+
+            </div>
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- ================= FOOTER ================= -->
+
+<div class="text-center mt-5 mb-3">
+
+    <p class="text-muted small">
+
+        Smart Campus Management System
+
+        <span class="mx-2">
+            •
+        </span>
+
+        Academic Portal
+
     </p>
 
 </div>
+
+
 {% endblock %}
