@@ -1,603 +1,332 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}
-Teacher Dashboard | Smart Campus
-{% endblock %}
+{% block title %}Teacher Dashboard | Smart Campus{% endblock %}
 
 {% block content %}
 
-<!-- ========================================= -->
-<!-- TEACHER HEADER -->
-<!-- ========================================= -->
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-
-    <div>
-        <h2 class="mb-1">
-            Welcome, {{ teacher.first_name }}!
-        </h2>
-
-        <p class="text-muted mb-0">
-            {{ teacher.department }}
-            —
-            {{ teacher.get_role_display }}
+<!-- WELCOME HERO BANNER -->
+<div class="welcomecard" style="background: linear-gradient(135deg, #1e293b, #334155); border-radius: 12px; padding: 24px; color: #ffffff; margin-bottom: 24px; position: relative; overflow: hidden;">
+    <div class="welcomecontent" style="position: relative; z-index: 2;">
+        <span class="welcomebadge" style="background: rgba(255, 255, 255, 0.1); padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 500;">
+            <i class="bi bi-calendar-event"></i> {% now "A, d M Y" %}
+        </span>
+        <h2 class="fw-bold mt-2 mb-1">Welcome back, {{ teacher.first_name }}!</h2>
+        <p class="mb-0 opacity-75 small">
+            Department of <strong>{{ teacher.department }}</strong> &bull; Role: 
+            <strong>
+                {% if teacher.role == "HOD" %}
+                    Head of Department (HOD)
+                {% else %}
+                    Teacher
+                {% endif %}
+            </strong>
         </p>
     </div>
-
-    <span class="badge bg-primary fs-6">
-        {{ teacher.first_name }} {{ teacher.last_name }}
-    </span>
-
 </div>
 
-
 <!-- ========================================= -->
-<!-- SUMMARY CARDS -->
+<!-- SUMMARY STATS -->
 <!-- ========================================= -->
-
-<div class="row">
-
-    <div class="col-md-4 mb-3">
-
-        <div class="card shadow-sm h-100">
-
-            <div class="card-body">
-
-                <small class="text-muted">
-                    Department
-                </small>
-
-                <h5 class="mt-2">
-                    {{ teacher.department }}
-                </h5>
-
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="dashboardcard d-flex align-items-center gap-3">
+            <div class="staticon blue">
+                <i class="bi bi-journal-text"></i>
             </div>
-
-        </div>
-
-    </div>
-
-
-    <div class="col-md-4 mb-3">
-
-        <div class="card shadow-sm h-100">
-
-            <div class="card-body">
-
-                <small class="text-muted">
-                    Role
-                </small>
-
-                <h5 class="mt-2">
-
-                    {% if teacher.role == "HOD" %}
-
-                        <span class="badge bg-warning text-dark">
-                            Head of Department
-                        </span>
-
-                    {% else %}
-
-                        <span class="badge bg-primary">
-                            Teacher
-                        </span>
-
-                    {% endif %}
-
-                </h5>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <div class="col-md-4 mb-3">
-
-        <div class="card shadow-sm h-100">
-
-            <div class="card-body">
-
-                <small class="text-muted">
-                    Assigned Subjects
-                </small>
-
-                <h3 class="mt-2">
-                    {{ assignments|length }}
-                </h3>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- ========================================= -->
-<!-- ATTENDANCE -->
-<!-- ========================================= -->
-
-<div class="card shadow-sm mb-4">
-
-    <div class="card-body">
-
-        <div class="d-flex justify-content-between align-items-center">
-
             <div>
-                <h5 class="mb-1">
-                    Attendance
-                </h5>
-
-                <p class="text-muted mb-0">
-                    Mark attendance for your assigned subjects.
-                </p>
+                <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Assigned Subjects</small>
+                <h4 class="fw-bold mb-0 text-dark">{{ assignments|length }}</h4>
             </div>
-
-            <a href="/attendance/" class="btn btn-success">
-                Take Attendance
-            </a>
-
         </div>
-
     </div>
-
+    <div class="col-md-6">
+        <div class="dashboardcard d-flex align-items-center gap-3">
+            <div class="staticon green">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div>
+                <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Attendance Tracker</small>
+                <h4 class="fw-bold mb-0 text-dark">Active</h4>
+            </div>
+        </div>
+    </div>
 </div>
 
+<!-- ========================================= -->
+<!-- ATTENDANCE PANEL -->
+<!-- ========================================= -->
+<div class="profilecard p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h6 class="fw-bold text-dark mb-1"><i class="bi bi-calendar2-check text-success me-1"></i> Record Attendance</h6>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">Mark and record student attendance for your assigned subjects.</p>
+        </div>
+        <a href="{% url 'attendance:take_attendance' %}" class="primarybutton">
+            <i class="bi bi-calendar-plus"></i> Take Attendance
+        </a>
+    </div>
+</div>
 
 <!-- ========================================= -->
 <!-- MY ASSIGNED SUBJECTS -->
 <!-- ========================================= -->
-
-<div class="card shadow-sm mb-4">
-
-    <div class="card-header bg-dark text-white">
-
-        <h5 class="mb-0">
-            My Assigned Subjects
-        </h5>
-
+<div class="resultcard mb-4">
+    <div class="card-header">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-journal-bookmark text-primary me-1"></i> My Assigned Subjects</h6>
     </div>
-
-    <div class="card-body">
-
+    <div class="card-body p-0">
         {% if assignments %}
-
             <div class="table-responsive">
-
-                <table class="table table-bordered table-hover align-middle">
-
-                    <thead class="table-light">
-
+                <table class="table resulttable align-middle">
+                    <thead>
                         <tr>
-                            <th>Semester</th>
                             <th>Subject Code</th>
                             <th>Subject Name</th>
-                            <th>Credit Hours</th>
-                            <th>Academic Year</th>
+                            <th>Semester</th>
+                            <th>Total Credits</th>
+                            <th>Status</th>
+                            <th>Actions</th>
                         </tr>
-
                     </thead>
-
                     <tbody>
-
                         {% for assignment in assignments %}
-
                             <tr>
-
+                                <td><strong>{{ assignment.subject.subject_code }}</strong></td>
+                                <td>{{ assignment.subject.subject_name }}</td>
+                                <td><span class="semester">Semester {{ assignment.subject.semester }}</span></td>
+                                <td>{{ assignment.subject.credit_hours }} Credits</td>
                                 <td>
-                                    <span class="badge bg-primary">
-                                        Semester {{ assignment.subject.semester }}
-                                    </span>
+                                    <span class="status active">Active</span>
                                 </td>
-
                                 <td>
-                                    <strong>
-                                        {{ assignment.subject.subject_code }}
-                                    </strong>
+                                    <a href="{% url 'attendance:take_attendance' %}?department={{ assignment.subject.department }}&semester={{ assignment.subject.semester }}&subject={{ assignment.subject.id }}" class="btn btn-outline-success btn-sm me-1">
+                                        <i class="bi bi-calendar-check"></i> Attendance
+                                    </a>
+                                    <a href="{% url 'results:enter_results' subject_id=assignment.subject.id %}" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-file-earmark-bar-graph"></i> Results
+                                    </a>
                                 </td>
-
-                                <td>
-                                    {{ assignment.subject.subject_name }}
-                                </td>
-
-                                <td>
-                                    {{ assignment.subject.credit_hours }}
-                                </td>
-
-                                <td>
-                                    {{ assignment.academic_year }}
-                                </td>
-
                             </tr>
-
                         {% endfor %}
-
                     </tbody>
-
                 </table>
-
             </div>
-
         {% else %}
-
-            <div class="alert alert-info mb-0">
-                No subjects have been assigned to you yet.
+            <div class="p-4 text-center text-muted small">
+                No subjects assigned for this semester.
             </div>
-
         {% endif %}
-
     </div>
-
 </div>
-
 
 <!-- ========================================= -->
 <!-- HOD MANAGEMENT SECTION -->
 <!-- ========================================= -->
-
 {% if teacher.role == "HOD" %}
-
 <div class="mt-5">
-
     <div class="mb-4">
-
-        <h3>
-            {{ teacher.department }} Department
-        </h3>
-
-        <p class="text-muted">
-            Head of Department Management Panel
-        </p>
-
+        <h4 class="fw-bold text-dark mb-1">
+            <i class="bi bi-shield-check text-primary"></i> {{ teacher.department }} Department Management
+        </h4>
+        <p class="text-muted small">Head of Department (HOD) Administration Portal</p>
     </div>
 
-
-    <!-- ========================================= -->
-    <!-- HOD SUMMARY -->
-    <!-- ========================================= -->
-
-    <div class="row">
-
-        <div class="col-md-4 mb-3">
-
-            <div class="card border-primary shadow-sm h-100">
-
-                <div class="card-body">
-
-                    <small class="text-muted">
-                        Department Teachers
-                    </small>
-
-                    <h2 class="mt-2">
-                        {{ department_teachers|length }}
-                    </h2>
-
+    <!-- HOD Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="dashboardcard d-flex align-items-center gap-3">
+                <div class="staticon blue"><i class="bi bi-people-fill"></i></div>
+                <div>
+                    <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Department Faculty</small>
+                    <h4 class="fw-bold mb-0 text-dark">{{ department_teachers|length }}</h4>
                 </div>
-
             </div>
-
         </div>
-
-
-        <div class="col-md-4 mb-3">
-
-            <div class="card border-success shadow-sm h-100">
-
-                <div class="card-body">
-
-                    <small class="text-muted">
-                        Department Students
-                    </small>
-
-                    <h2 class="mt-2">
-                        {{ department_students|length }}
-                    </h2>
-
+        <div class="col-md-4">
+            <div class="dashboardcard d-flex align-items-center gap-3">
+                <div class="staticon green"><i class="bi bi-mortarboard-fill"></i></div>
+                <div>
+                    <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Department Students</small>
+                    <h4 class="fw-bold mb-0 text-dark">{{ department_students|length }}</h4>
                 </div>
-
             </div>
-
         </div>
-
-
-        <div class="col-md-4 mb-3">
-
-            <div class="card border-warning shadow-sm h-100">
-
-                <div class="card-body">
-
-                    <small class="text-muted">
-                        Subject Assignments
-                    </small>
-
-                    <h2 class="mt-2">
-                        {{ department_subjects|length }}
-                    </h2>
-
+        <div class="col-md-4">
+            <div class="dashboardcard d-flex align-items-center gap-3">
+                <div class="staticon yellow"><i class="bi bi-journal-code"></i></div>
+                <div>
+                    <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Subject Assignments</small>
+                    <h4 class="fw-bold mb-0 text-dark">{{ department_subjects|length }}</h4>
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
-
-    <!-- ========================================= -->
-    <!-- DEPARTMENT TEACHERS -->
-    <!-- ========================================= -->
-
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-header bg-dark text-white">
-
-            <h5 class="mb-0">
-                Department Teachers
-            </h5>
-
+    <!-- HOD: Teachers List -->
+    <div class="resultcard mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold">Department Faculty Directory</h6>
+            {% if can_manage_teachers %}
+                <a href="{% url 'teachers:add_teacher' %}" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.78rem;">
+                    <i class="bi bi-plus-lg"></i> Add Teacher
+                </a>
+            {% endif %}
         </div>
-
-        <div class="card-body">
-
+        <div class="card-body p-0">
             {% if department_teachers %}
-
                 <div class="table-responsive">
-
-                    <table class="table table-bordered table-hover align-middle">
-
-                        <thead class="table-light">
-
+                    <table class="table resulttable align-middle">
+                        <thead>
                             <tr>
                                 <th>Teacher ID</th>
                                 <th>Name</th>
                                 <th>Role</th>
                                 <th>Qualification</th>
                                 <th>Status</th>
+                                <th class="text-end pe-3">Actions</th>
                             </tr>
-
                         </thead>
-
                         <tbody>
-
                             {% for t in department_teachers %}
-
                                 <tr>
-
                                     <td>
-                                        <strong>
-                                            {{ t.teacher_id }}
-                                        </strong>
+                                        <a href="{% url 'teachers:detail' teacher_id=t.teacher_id %}" class="text-decoration-none">
+                                            <strong>{{ t.teacher_id }}</strong>
+                                        </a>
                                     </td>
-
                                     <td>
-                                        {{ t.first_name }}
-                                        {{ t.last_name }}
+                                        <a href="{% url 'teachers:detail' teacher_id=t.teacher_id %}" class="text-decoration-none text-dark">
+                                            {{ t.first_name }} {{ t.last_name }}
+                                        </a>
                                     </td>
-
                                     <td>
-
                                         {% if t.role == "HOD" %}
-
-                                            <span class="badge bg-warning text-dark">
-                                                HOD
-                                            </span>
-
+                                            <span class="status hod">Head of Department</span>
                                         {% else %}
-
-                                            <span class="badge bg-primary">
-                                                Teacher
-                                            </span>
-
+                                            <span class="status teacher">Teacher</span>
                                         {% endif %}
-
                                     </td>
-
+                                    <td>{{ t.qualification|default:"—" }}</td>
                                     <td>
-                                        {{ t.qualification|default:"—" }}
+                                        {% if t.status == "ACTIVE" %}
+                                            <span class="status active">Active</span>
+                                        {% elif t.status == "ON_LEAVE" %}
+                                            <span class="status onleave">On Leave</span>
+                                        {% else %}
+                                            <span class="status left">Left College</span>
+                                        {% endif %}
                                     </td>
-
-                                    <td>
-                                        {{ t.get_status_display }}
+                                    <td class="text-end pe-3">
+                                        <a href="{% url 'teachers:detail' teacher_id=t.teacher_id %}" class="btn btn-sm btn-outline-secondary py-1 px-2" style="font-size: 0.75rem;">View</a>
+                                        {% if can_manage_teachers and t.role != "SUPERVISOR" %}
+                                            <a href="{% url 'teachers:edit_teacher' teacher_id=t.teacher_id %}" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.75rem;">Edit</a>
+                                        {% endif %}
                                     </td>
-
                                 </tr>
-
                             {% endfor %}
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             {% else %}
-
-                <div class="alert alert-info mb-0">
-                    No teachers found in this department.
-                </div>
-
+                <div class="p-4 text-center text-muted small">No teachers found in this department.</div>
             {% endif %}
-
         </div>
-
     </div>
 
-
-    <!-- ========================================= -->
-    <!-- DEPARTMENT STUDENTS -->
-    <!-- ========================================= -->
-
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-header bg-dark text-white">
-
-            <h5 class="mb-0">
-                Department Students
-            </h5>
-
+    <!-- HOD: Students List -->
+    <div class="resultcard mb-4">
+        <div class="card-header">
+            <h6 class="mb-0 fw-bold">Department Students Enrolled</h6>
         </div>
-
-        <div class="card-body">
-
+        <div class="card-body p-0">
             {% if department_students %}
-
                 <div class="table-responsive">
-
-                    <table class="table table-bordered table-hover align-middle">
-
-                        <thead class="table-light">
-
+                    <table class="table resulttable align-middle">
+                        <thead>
                             <tr>
                                 <th>Student ID</th>
                                 <th>Name</th>
                                 <th>Semester</th>
+                                <th>Roll Number</th>
                                 <th>Status</th>
                             </tr>
-
                         </thead>
-
                         <tbody>
-
-                            {% for student in department_students %}
-
+                            {% for s in department_students %}
                                 <tr>
-
                                     <td>
-                                        <strong>
-                                            {{ student.student_id }}
-                                        </strong>
+                                        <a href="{% url 'students:detail' student_id=s.student_id %}" class="text-decoration-none">
+                                            <strong>{{ s.student_id }}</strong>
+                                        </a>
                                     </td>
-
                                     <td>
-                                        {{ student.first_name }}
-                                        {{ student.last_name }}
+                                        <a href="{% url 'students:detail' student_id=s.student_id %}" class="text-decoration-none text-dark">
+                                            {{ s.first_name }} {{ s.last_name }}
+                                        </a>
                                     </td>
-
+                                    <td><span class="semester">Semester {{ s.semester }}</span></td>
+                                    <td><span class="rollno">{{ s.get_roll_number }}</span></td>
                                     <td>
-                                        <span class="badge bg-primary">
-                                            Semester {{ student.semester }}
-                                        </span>
+                                        {% if s.status == "ACTIVE" %}
+                                            <span class="status active">Active</span>
+                                        {% elif s.status == "GRADUATED" %}
+                                            <span class="status graduated">Graduated</span>
+                                        {% else %}
+                                            <span class="status left">Left</span>
+                                        {% endif %}
                                     </td>
-
-                                    <td>
-                                        {{ student.get_status_display }}
-                                    </td>
-
                                 </tr>
-
                             {% endfor %}
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             {% else %}
-
-                <div class="alert alert-info mb-0">
-                    No students found in this department.
-                </div>
-
+                <div class="p-4 text-center text-muted small">No students enrolled in this department.</div>
             {% endif %}
-
         </div>
-
     </div>
 
-
-    <!-- ========================================= -->
-    <!-- DEPARTMENT SUBJECT ASSIGNMENTS -->
-    <!-- ========================================= -->
-
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-header bg-dark text-white">
-
-            <h5 class="mb-0">
-                Department Subject Assignments
-            </h5>
-
+    <!-- HOD: Subject Assignments -->
+    <div class="resultcard mb-4">
+        <div class="card-header">
+            <h6 class="mb-0 fw-bold">Department Subject Allocations</h6>
         </div>
-
-        <div class="card-body">
-
+        <div class="card-body p-0">
             {% if department_subjects %}
-
                 <div class="table-responsive">
-
-                    <table class="table table-bordered table-hover align-middle">
-
-                        <thead class="table-light">
-
+                    <table class="table resulttable align-middle">
+                        <thead>
                             <tr>
                                 <th>Subject Code</th>
                                 <th>Subject Name</th>
                                 <th>Semester</th>
-                                <th>Teacher</th>
+                                <th>Assigned Teacher</th>
                                 <th>Academic Year</th>
                             </tr>
-
                         </thead>
-
                         <tbody>
-
                             {% for assignment in department_subjects %}
-
                                 <tr>
-
+                                    <td><strong>{{ assignment.subject.subject_code }}</strong></td>
+                                    <td>{{ assignment.subject.subject_name }}</td>
+                                    <td><span class="semester">Semester {{ assignment.subject.semester }}</span></td>
                                     <td>
-                                        <strong>
-                                            {{ assignment.subject.subject_code }}
-                                        </strong>
+                                        <a href="{% url 'teachers:detail' teacher_id=assignment.teacher.teacher_id %}" class="text-decoration-none text-dark">
+                                            {{ assignment.teacher.first_name }} {{ assignment.teacher.last_name }}
+                                        </a>
                                     </td>
-
-                                    <td>
-                                        {{ assignment.subject.subject_name }}
-                                    </td>
-
-                                    <td>
-                                        <span class="badge bg-primary">
-                                            Semester {{ assignment.subject.semester }}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        {{ assignment.teacher.first_name }}
-                                        {{ assignment.teacher.last_name }}
-                                    </td>
-
-                                    <td>
-                                        {{ assignment.academic_year }}
-                                    </td>
-
+                                    <td>{{ assignment.academic_year }}</td>
                                 </tr>
-
                             {% endfor %}
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             {% else %}
-
-                <div class="alert alert-info mb-0">
-                    No subject assignments found.
-                </div>
-
+                <div class="p-4 text-center text-muted small">No subject assignments found.</div>
             {% endif %}
-
         </div>
-
     </div>
-
 </div>
-
 {% endif %}
 
 {% endblock %}

@@ -1,0 +1,135 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Change Published Result | Smart Campus{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMBS -->
+<div class="mb-4">
+    <a href="{% url 'results:admin_review_subject_results' subject_id=result.subject.id %}" class="backbutton">
+        <i class="bi bi-arrow-left"></i> Cancel and Back to Review
+    </a>
+</div>
+
+<!-- CONTAINER -->
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="profilecard">
+            <div class="card-header py-3 bg-danger text-white rounded-top border-0">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-shield-exclamation me-2"></i> Audit Modification of Published Result</h5>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="alert alert-danger shadow-sm mb-4 rounded-3 small">
+                    <h6 class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill"></i> Warning: Published Record Alteration</h6>
+                    <p class="mb-0">You are changing a grade that has already been published to the student. This action will be audited, and the original values will be preserved in the transaction history logs.</p>
+                </div>
+
+                <div class="row mb-4 bg-light p-3 rounded border">
+                    <div class="col-sm-6 mb-2 mb-sm-0">
+                        <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Student Details</small>
+                        <strong class="text-dark">{{ result.student.first_name }} {{ result.student.last_name }}</strong>
+                        <span class="d-block small text-muted font-monospace">{{ result.student.student_id }}</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Course Details</small>
+                        <strong class="text-dark">{{ result.subject.subject_name }}</strong>
+                        <span class="d-block small text-muted font-monospace">{{ result.subject.subject_code }} (Sem {{ result.subject.semester }})</span>
+                    </div>
+                </div>
+
+                <form method="POST" id="auditChangeForm">
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <!-- Internal Marks -->
+                        <div class="col-sm-6">
+                            <label class="formlabel fw-semibold mb-1">Internal Marks (Max 50)</label>
+                            {{ form.internal_marks }}
+                            {% if form.internal_marks.errors %}
+                                <div class="text-danger small mt-1">{{ form.internal_marks.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- External Marks -->
+                        <div class="col-sm-6">
+                            <label class="formlabel fw-semibold mb-1">External/End-Sem Marks (Max 50)</label>
+                            {{ form.external_marks }}
+                            {% if form.external_marks.errors %}
+                                <div class="text-danger small mt-1">{{ form.external_marks.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Max Internal & External (usually 50) -->
+                        <div class="col-sm-6">
+                            <label class="formlabel fw-semibold mb-1">Max Internal Limit</label>
+                            {{ form.max_internal }}
+                            {% if form.max_internal.errors %}
+                                <div class="text-danger small mt-1">{{ form.max_internal.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-sm-6">
+                            <label class="formlabel fw-semibold mb-1">Max External Limit</label>
+                            {{ form.max_external }}
+                            {% if form.max_external.errors %}
+                                <div class="text-danger small mt-1">{{ form.max_external.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Attempt & Academic Year -->
+                        <div class="col-sm-6">
+                            <label class="formlabel fw-semibold mb-1">Attempt Number</label>
+                            {{ form.attempt_number }}
+                            {% if form.attempt_number.errors %}
+                                <div class="text-danger small mt-1">{{ form.attempt_number.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-sm-6">
+                            <label class="formlabel fw-semibold mb-1">Academic Year</label>
+                            {{ form.academic_year }}
+                            {% if form.academic_year.errors %}
+                                <div class="text-danger small mt-1">{{ form.academic_year.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Status & Workflow -->
+                        <div class="col-sm-6">
+                            <label class="formlabel fw-semibold mb-1">Status Override (e.g. ABSENT/WITHHELD)</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger small mt-1">{{ form.status.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Hidden Selectors or Fields if needed -->
+                        <div style="display:none;">
+                            {{ form.student }}
+                            {{ form.subject }}
+                        </div>
+                    </div>
+
+                    <!-- Change Reason -->
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="mb-3">
+                            <label class="formlabel fw-bold text-danger mb-1">Official Reason for Mark Modification (Mandatory)</label>
+                            <textarea name="change_reason" class="form-control border-danger" rows="3" placeholder="Explain why this published result is being modified (e.g., re-evaluation request, registration correction)..." required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'results:admin_review_subject_results' subject_id=result.subject.id %}" class="secondarybutton text-decoration-none">Discard Changes</a>
+                        <button type="submit" class="dangerbutton border-0 px-4 py-2">
+                            <i class="bi bi-save2"></i> Save & Log Modification
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -15,6 +15,12 @@ urlpatterns = [
     ),
 
     path(
+        "get-subjects/",
+        views.get_subjects,
+        name="get_subjects"
+    ),
+
+    path(
         "student/",
         views.student_attendance,
         name="student_attendance"

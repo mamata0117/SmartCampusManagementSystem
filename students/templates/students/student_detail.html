@@ -7,6 +7,7 @@
 {% block content %}
 
 
+
 <!-- ========================================= -->
 <!-- PAGE HEADER -->
 <!-- ========================================= -->
@@ -28,19 +29,18 @@
 
     <div>
 
-        <a
-            href="{% url 'students:list' %}"
-            class="btn btn-secondary"
-        >
-            ← Back to Students
+        <a href="{% url 'students:list' %}" class="btn btn-secondary backbutton">
+            &larr; Students
         </a>
 
+        {% if user.is_staff or user.is_superuser %}
         <a
             href="{% url 'students:edit' student_id=student.student_id %}"
-            class="btn btn-warning"
+            class="btn btn-warning editstudent"
         >
             Edit Student
         </a>
+        {% endif %}
 
     </div>
 
@@ -52,54 +52,28 @@
 <!-- STUDENT HEADER -->
 <!-- ========================================= -->
 
-<div class="card shadow-sm mb-4">
-
-    <div class="card-header bg-dark text-white">
-
-        <div class="d-flex justify-content-between align-items-center">
-
+<div class="profilecard mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
-
-                <h4 class="mb-0">
-
-                    {{ student.first_name }}
-                    {{ student.last_name }}
-
-                </h4>
-
-                <small>
-                    Student ID: {{ student.student_id }}
-                </small>
-
+                <h3 class="fw-bold text-dark mb-1 studentname">{{ student.first_name }} {{ student.last_name }}</h3>
+                <p class="text-muted mb-0">
+                    Student ID: <span class="studentid">{{ student.student_id }}</span>
+                </p>
             </div>
-
-
-            <span class="badge
-
+            <div>
                 {% if student.status == 'ACTIVE' %}
-
-                    bg-success
-
+                    <span class="status active">
                 {% elif student.status == 'GRADUATED' %}
-
-                    bg-primary
-
+                    <span class="status graduated">
                 {% else %}
-
-                    bg-secondary
-
+                    <span class="status left">
                 {% endif %}
-
-            ">
-
-                {{ student.get_status_display }}
-
-            </span>
-
+                    {{ student.get_status_display }}
+                </span>
+            </div>
         </div>
-
     </div>
-
 </div>
 
 
@@ -108,8 +82,7 @@
 <!-- PERSONAL INFORMATION -->
 <!-- ========================================= -->
 
-<div class="card shadow-sm mb-4">
-
+<div class="profilecard">
     <div class="card-header">
 
         <h5 class="mb-0">
@@ -149,10 +122,8 @@
 
                 <div>
 
-                    <span class="badge bg-dark">
-
+                    <span class="rollno">
                         {{ student.get_roll_number }}
-
                     </span>
 
                 </div>
@@ -244,10 +215,8 @@
 
                     {% if student.blood_group %}
 
-                        <span class="badge bg-danger">
-
+                        <span class="bloodgroup">
                             {{ student.blood_group }}
-
                         </span>
 
                     {% else %}
@@ -275,8 +244,7 @@
 <!-- ACADEMIC INFORMATION -->
 <!-- ========================================= -->
 
-<div class="card shadow-sm mb-4">
-
+<div class="profilecard">
     <div class="card-header">
 
         <h5 class="mb-0">
@@ -316,10 +284,8 @@
 
                 <div>
 
-                    <span class="badge bg-primary">
-
+                    <span class="semester">
                         Semester {{ student.semester }}
-
                     </span>
 
                 </div>
@@ -400,8 +366,7 @@
 <!-- CONTACT INFORMATION -->
 <!-- ========================================= -->
 
-<div class="card shadow-sm mb-4">
-
+<div class="profilecard">
     <div class="card-header">
 
         <h5 class="mb-0">
@@ -470,8 +435,7 @@
 <!-- ADDRESS INFORMATION -->
 <!-- ========================================= -->
 
-<div class="card shadow-sm mb-4">
-
+<div class="profilecard">
     <div class="card-header">
 
         <h5 class="mb-0">
@@ -552,8 +516,7 @@
 <!-- GUARDIAN INFORMATION -->
 <!-- ========================================= -->
 
-<div class="card shadow-sm mb-4">
-
+<div class="profilecard">
     <div class="card-header">
 
         <h5 class="mb-0">
@@ -691,12 +654,14 @@
 <div class="d-flex gap-2 mb-4">
 
 
+    {% if user.is_staff or user.is_superuser %}
     <a
         href="{% url 'students:edit' student_id=student.student_id %}"
         class="btn btn-warning"
     >
         Edit Student
     </a>
+    {% endif %}
 
 
     <a
@@ -708,11 +673,11 @@
 
 
     <a
-        href="{% url 'results:student_result' student_id=student.student_id %}"
-        class="btn btn-primary"
-    >
-        Results
-    </a>
+    href="{% url 'results:student_result' student_id=student.student_id %}"
+    class="btn btn-primary"
+>
+    Results
+   </a>
 
 
     <a

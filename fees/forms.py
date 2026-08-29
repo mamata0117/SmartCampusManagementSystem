@@ -13,6 +13,7 @@ class PaymentForm(forms.ModelForm):
             "payment_method",
             "transaction_id",
             "remarks",
+            "payment_proof",
         ]
 
         widgets = {
@@ -44,6 +45,12 @@ class PaymentForm(forms.ModelForm):
                     "class": "form-control",
                     "rows": 3,
                     "placeholder": "Optional remarks",
+                }
+            ),
+
+            "payment_proof": forms.FileInput(
+                attrs={
+                    "class": "form-control",
                 }
             ),
         }
@@ -89,3 +96,30 @@ class PaymentForm(forms.ModelForm):
             )
 
         return cleaned_data
+
+
+from .models import FeeStructure
+
+class FeeStructureForm(forms.ModelForm):
+    class Meta:
+        model = FeeStructure
+        fields = [
+            "department",
+            "semester",
+            "academic_year",
+            "tuition_fee",
+            "library_fee",
+            "exam_fee",
+            "lab_fee",
+            "is_active",
+        ]
+        widgets = {
+            "department": forms.Select(attrs={"class": "form-select"}),
+            "semester": forms.Select(attrs={"class": "form-select"}),
+            "academic_year": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. 2082/83"}),
+            "tuition_fee": forms.NumberInput(attrs={"class": "form-control", "min": "0", "placeholder": "0.00"}),
+            "library_fee": forms.NumberInput(attrs={"class": "form-control", "min": "0", "placeholder": "0.00"}),
+            "exam_fee": forms.NumberInput(attrs={"class": "form-control", "min": "0", "placeholder": "0.00"}),
+            "lab_fee": forms.NumberInput(attrs={"class": "form-control", "min": "0", "placeholder": "0.00"}),
+            "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }

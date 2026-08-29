@@ -1,0 +1,163 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Review Results | {{ subject.subject_code }}{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMBS -->
+<div class="mb-4">
+    <a href="{% url 'results:manage_results' %}" class="backbutton text-decoration-none">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- SUBJECT DETAILS CARD -->
+<div class="student-card p-4 mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h3 class="fw-bold text-dark mb-1">{{ subject.subject_name }}</h3>
+            <p class="text-muted mb-0">
+                Subject Code: <strong class="text-primary">{{ subject.subject_code }}</strong> &bull; 
+                Credits: <strong class="text-secondary">{{ subject.credit_hours }}</strong> &bull; 
+                Group: <strong class="text-success">{{ subject.department }} (Semester {{ subject.semester }})</strong>
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <span class="badge bg-warning text-dark p-2"><i class="bi bi-shield-shaded"></i> Supervisor Review Mode</span>
+        </div>
+    </div>
+</div>
+
+<!-- RESULTS TABLE -->
+<div class="resultcard mb-4">
+    <div class="card-header py-3">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-list-check text-primary me-2"></i> Grade Sheet Review (Workflow: {{ workflow_status }})</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table resulttable align-middle mb-0" style="font-size: 0.88rem;">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Student ID</th>
+                        <th>Student Name</th>
+                        <th class="text-center">Internal (50)</th>
+                        <th class="text-center">External (50)</th>
+                        <th class="text-center">Final Score</th>
+                        <th class="text-center">Grade</th>
+                        <th class="text-center">GP</th>
+                        <th class="text-center">Attempt</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Workflow</th>
+                        <th class="pe-4 text-end">Audit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td class="ps-4 font-monospace fw-semibold text-dark">{{ result.student.student_id }}</td>
+                        <td>{{ result.student.first_name }} {{ result.student.last_name }}</td>
+                        <td class="text-center">{{ result.internal_marks }}</td>
+                        <td class="text-center">{{ result.external_marks }}</td>
+                        <td class="text-center fw-bold text-dark">{{ result.obtained_marks|floatformat:2 }}</td>
+                        <td class="text-center">
+                            <span class="badge {% if result.grade == 'F' %}bg-danger{% else %}bg-success{% endif %} px-2 py-1">
+                                {{ result.grade|default:"—" }}
+                            </span>
+                        </td>
+                        <td class="text-center font-monospace">{{ result.grade_point|floatformat:2 }}</td>
+                        <td class="text-center">{{ result.attempt_number }}</td>
+                        <td class="text-center">
+                            <span class="status {% if result.status == 'PASS' %}active{% else %}left{% endif %} py-0 px-2" style="font-size: 0.72rem;">
+                                {{ result.status }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="status {% if result.workflow_status == 'PUBLISHED' %}active{% elif result.workflow_status == 'APPROVED' %}draft{% else %}onleave{% endif %} py-0 px-2" style="font-size: 0.72rem;">
+                                {{ result.workflow_status }}
+                            </span>
+                        </td>
+                        <td class="pe-4 text-end">
+                            <a href="{% url 'results:admin_change_published_mark' result_id=result.id %}" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;">
+                                <i class="bi bi-pencil-fill"></i> Edit
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" class="text-center text-muted py-4">No results entered for this subject yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ACTIONS BLOCK -->
+<div class="row">
+    <!-- Approve & Publish -->
+    <div class="col-md-6 mb-4">
+        <div class="profilecard h-100">
+            <div class="card-header py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-check2-circle text-success me-2"></i> Supervisor Decisions</h5>
+            </div>
+            <div class="card-body">
+                {% if workflow_status == "SUBMITTED" %}
+                    <p class="text-muted small">
+                        Approving results locks the current grade sheet from teacher modifications, preparing it for official publication.
+                    </p>
+                    <div class="d-flex gap-2 mt-4">
+                        <form method="POST" action="{% url 'results:admin_approve_subject_results' subject_id=subject.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="primarybutton bg-info border-0 px-4 py-2">
+                                <i class="bi bi-check-lg"></i> Approve Grades
+                            </button>
+                        </form>
+                    </div>
+                {% elif workflow_status == "APPROVED" %}
+                    <p class="text-muted small">
+                        This grade sheet is currently <strong>Approved</strong>. Click below to inspect student summaries and confirm publication.
+                    </p>
+                    <div class="d-flex gap-2 mt-4">
+                        <a href="{% url 'results:admin_publish_subject_results_confirm' subject_id=subject.id %}" class="primarybutton bg-success border-0 px-4 py-2 text-decoration-none">
+                            <i class="bi bi-globe"></i> Go to Publish Panel
+                        </a>
+                    </div>
+                {% elif workflow_status == "PUBLISHED" %}
+                    <div class="alert alert-success py-2 rounded-3 small">
+                        <i class="bi bi-check-circle-fill"></i> Results published and available to student dashboards.
+                    </div>
+                {% else %}
+                    <span class="text-muted small">This sheet is currently in <strong>{{ workflow_status }}</strong> state. No action is required.</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Rejection / Revision Request -->
+    <div class="col-md-6 mb-4">
+        <div class="profilecard h-100">
+            <div class="card-header py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-x-circle text-danger me-2"></i> Correction Revision</h5>
+            </div>
+            <div class="card-body">
+                {% if workflow_status == "SUBMITTED" or workflow_status == "APPROVED" %}
+                    <form method="POST" action="{% url 'results:admin_reject_subject_results' subject_id=subject.id %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="formlabel small fw-semibold text-muted mb-1">Reason for Rejection / Revision Guidelines</label>
+                            <textarea name="rejection_reason" class="form-control" rows="3" placeholder="Specify which student grades or inputs require adjustments..." required></textarea>
+                        </div>
+                        <button type="submit" class="dangerbutton border-0 px-4 py-2">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reject & Request Correction
+                        </button>
+                    </form>
+                {% else %}
+                    <span class="text-muted small">Revision requests are disabled in <strong>{{ workflow_status }}</strong> state.</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

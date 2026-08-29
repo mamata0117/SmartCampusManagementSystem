@@ -1,0 +1,252 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}{{ action }} Teacher: {{ teacher.first_name }} | Smart Campus{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMBS -->
+<div class="mb-4">
+    <a href="{% url 'teachers:detail' teacher_id=teacher.teacher_id %}" class="backbutton text-decoration-none">
+        <i class="bi bi-arrow-left"></i> Back to Profile
+    </a>
+</div>
+
+<!-- TITLE BANNER -->
+<div class="student-card p-4 mb-4">
+    <h3 class="fw-bold text-dark mb-1">{{ action }} Faculty Profile</h3>
+    <p class="text-muted mb-0">Update details or manage active course allocations for <strong>{{ teacher.first_name }} {{ teacher.last_name }}</strong>.</p>
+</div>
+
+<!-- MULTI-SECTION FORM -->
+<form method="POST" id="teacherForm" class="pb-5">
+    {% csrf_token %}
+
+    <div class="row">
+        <!-- Main Form Fields -->
+        <div class="col-lg-8">
+            <!-- SECTION 1: PERSONAL INFORMATION -->
+            <div class="profilecard mb-4">
+                <div class="card-header py-3 bg-light">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-person-badge text-primary me-2"></i> Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted mb-1">First Name *</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.first_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted mb-1">Last Name *</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.last_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted mb-1">Teacher ID (Username) *</label>
+                            {{ form.teacher_id }}
+                            {% if form.teacher_id.errors %}
+                                <div class="text-danger small mt-1">{{ form.teacher_id.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted mb-1">Email Address *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted mb-1">Phone Number *</label>
+                            {{ form.phone }}
+                            {% if form.phone.errors %}
+                                <div class="text-danger small mt-1">{{ form.phone.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: PROFESSIONAL INFORMATION -->
+            <div class="profilecard mb-4">
+                <div class="card-header py-3 bg-light">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-briefcase text-primary me-2"></i> Professional Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold text-muted mb-1">Qualification (e.g. M.Sc. in Structural Engineering)</label>
+                            {{ form.qualification }}
+                            {% if form.qualification.errors %}
+                                <div class="text-danger small mt-1">{{ form.qualification.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted mb-1">Department *</label>
+                            {{ form.department }}
+                            {% if form.department.errors %}
+                                <div class="text-danger small mt-1">{{ form.department.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted mb-1">Role *</label>
+                            {{ form.role }}
+                            {% if form.role.errors %}
+                                <div class="text-danger small mt-1">{{ form.role.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted mb-1">Status *</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger small mt-1">{{ form.status.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: ACADEMIC ASSIGNMENT -->
+            <div class="profilecard mb-4">
+                <div class="card-header py-3 bg-light">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-mortarboard text-primary me-2"></i> Academic Assignment</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted mb-1">Academic Year</label>
+                            {{ form.academic_year }}
+                            {% if form.academic_year.errors %}
+                                <div class="text-danger small mt-1">{{ form.academic_year.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Semesters selection -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-dark d-block mb-2">Assign Semesters</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for choice in form.semesters.field.choices %}
+                                <div class="form-check form-check-inline border rounded p-2 px-3 bg-light">
+                                    <input class="form-check-input semester-cb" type="checkbox" name="semesters" value="{{ choice.0 }}" id="sem_{{ choice.0 }}"
+                                           {% if choice.0 in form.semesters.value %}checked{% endif %}>
+                                    <label class="form-check-label small fw-semibold text-dark" for="sem_{{ choice.0 }}">{{ choice.1 }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Available Courses checkbox list -->
+                    <div>
+                        <label class="form-label small fw-bold text-dark d-block mb-2">Assign Courses (Dependent Selection)</label>
+                        <div class="border rounded p-3 bg-light" style="max-height: 300px; overflow-y: auto;">
+                            <div class="row g-2" id="coursesContainer">
+                                {% for subject in all_subjects %}
+                                    <div class="col-md-6 course-checkbox" data-dept="{{ subject.department }}" data-semester="{{ subject.semester }}">
+                                        <div class="form-check border p-2 px-3 bg-white rounded shadow-sm h-100">
+                                            <input class="form-check-input course-cb" type="checkbox" name="courses" value="{{ subject.id }}" id="course_{{ subject.id }}"
+                                                   {% if subject in form.courses.value or subject.id in form.courses.value %}checked{% endif %}>
+                                            <label class="form-check-label text-dark fw-medium" for="course_{{ subject.id }}" style="font-size: 0.85rem;">
+                                                <strong class="text-primary font-monospace">{{ subject.subject_code }}</strong> &bull; {{ subject.subject_name }}
+                                                <div class="text-muted small" style="font-size: 0.72rem;">Semester {{ subject.semester }} &bull; {{ subject.credit_hours }} Credits</div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                                <div id="noCoursesWarning" class="col-12 text-center text-muted p-4 small" style="display: none;">
+                                    <i class="bi bi-journal-x d-block mb-1 fs-4"></i>
+                                    No subjects match the selected department and semesters.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Actions & Credentials -->
+        <div class="col-lg-4">
+            <!-- ACCOUNT SETUP & PASSWORD -->
+            <div class="profilecard mb-4">
+                <div class="card-header py-3 bg-light">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-shield-lock text-primary me-2"></i> Account & Security</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted mb-1">Set Password (Optional)</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <div class="text-danger small mt-1">{{ form.password.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted d-block mt-1" style="font-size: 0.72rem;">
+                            Leave blank to keep password unchanged. If updating, type the new password.
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBMIT BUTTON CARD -->
+            <div class="profilecard p-3">
+                <button type="submit" class="primarybutton w-100 py-3 justify-content-center border-0 fw-bold">
+                    <i class="bi bi-check-circle-fill"></i> Save Faculty Profile
+                </button>
+                <a href="{% url 'teachers:detail' teacher_id=teacher.teacher_id %}" class="secondarybutton w-100 py-3 justify-content-center mt-2 text-decoration-none">
+                    Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- DYNAMIC DEPENDENT SELECTION JAVASCRIPT -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const deptSelect = document.getElementById("id_department");
+        const semesterCheckboxes = document.querySelectorAll(".semester-cb");
+        const courseCheckboxes = document.querySelectorAll(".course-checkbox");
+        const noCoursesWarning = document.getElementById("noCoursesWarning");
+
+        function filterCourses(isInitial = false) {
+            const selectedDept = deptSelect.value;
+            const checkedSems = Array.from(semesterCheckboxes)
+                                     .filter(cb => cb.checked)
+                                     .map(cb => cb.value);
+
+            let visibleCount = 0;
+            courseCheckboxes.forEach(box => {
+                const d = box.getAttribute("data-dept");
+                const s = box.getAttribute("data-semester");
+
+                // Show only if matching department AND semester is checked
+                if (d === selectedDept && checkedSems.includes(s)) {
+                    box.style.display = "block";
+                    visibleCount++;
+                } else {
+                    box.style.display = "none";
+                    // Only uncheck if we are dynamically changing filters, not on page load!
+                    if (!isInitial) {
+                        const cb = box.querySelector(".course-cb");
+                        if (cb) cb.checked = false;
+                    }
+                }
+            });
+
+            if (visibleCount === 0) {
+                noCoursesWarning.style.display = "block";
+            } else {
+                noCoursesWarning.style.display = "none";
+            }
+        }
+
+        if (deptSelect) deptSelect.addEventListener("change", () => filterCourses(false));
+        semesterCheckboxes.forEach(cb => cb.addEventListener("change", () => filterCourses(false)));
+
+        // Run initial filter (retaining selected values) on load
+        filterCourses(true);
+    });
+</script>
+
+{% endblock %}

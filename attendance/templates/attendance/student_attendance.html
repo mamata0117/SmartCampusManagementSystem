@@ -1,429 +1,130 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}
-My Attendance | Smart Campus
-{% endblock %}
+{% block title %}My Attendance | Smart Campus{% endblock %}
 
 {% block content %}
 
-<!-- ========================================= -->
-<!-- HEADER -->
-<!-- ========================================= -->
+<div class="student-attendance">
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-
-    <div>
-
-        <h2 class="mb-1">
-            My Attendance
-        </h2>
-
-        <p class="text-muted mb-0">
-
-            {{ student.first_name }}
-            {{ student.last_name }}
-
-            —
-
-            {{ student.student_id }}
-
-        </p>
-
+    <!-- HEADER -->
+    <div class="pageheader d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>My Attendance</h2>
+            <p class="text-muted mb-0">{{ student.first_name }} {{ student.last_name }} &bull; SID: {{ student.student_id }}</p>
+        </div>
+        <a href="{% url 'home' %}" class="backbutton">
+            &larr; Dashboard
+        </a>
     </div>
 
-    <a href="/"
-       class="btn btn-secondary">
-
-        ← Dashboard
-
-    </a>
-
-</div>
-
-
-<!-- ========================================= -->
-<!-- OVERALL ATTENDANCE -->
-<!-- ========================================= -->
-
-<div class="card shadow-sm mb-4">
-
-    <div class="card-body text-center">
-
-        <small class="text-muted">
-            Overall Attendance
-        </small>
-
-        <h1 class="display-4 mt-2">
-
-            {{ overall_percentage }}%
-
-        </h1>
-
-        <p class="mb-0">
-
-            {{ total_present }} Present
-
-            /
-
-            {{ total_classes }} Classes
-
-        </p>
-
+    <!-- OVERALL ATTENDANCE -->
+    <div class="student-card p-4 mb-4 text-center">
+        <small class="text-muted d-block text-uppercase" style="font-size: 0.75rem; font-weight: 600; letter-spacing: 0.5px;">Overall Attendance Rate</small>
+        <h1 class="display-4 mt-2 fw-bold text-primary">{{ overall_percentage }}%</h1>
+        <p class="mb-0 text-muted small">{{ total_present }} Present / {{ total_classes }} Classes</p>
     </div>
 
-</div>
-
-
-<!-- ========================================= -->
-<!-- ATTENDANCE SUMMARY -->
-<!-- ========================================= -->
-
-<div class="row mb-4">
-
-
-    <!-- TOTAL CLASSES -->
-
-    <div class="col-md-4 mb-3">
-
-        <div class="card border-primary shadow-sm h-100">
-
-            <div class="card-body text-center">
-
-                <small class="text-muted">
-                    Total Classes
-                </small>
-
-                <h3 class="mt-2">
-
-                    {{ total_classes }}
-
-                </h3>
-
+    <!-- ATTENDANCE SUMMARY -->
+    <div class="row mb-4">
+        <!-- TOTAL CLASSES -->
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="student-card p-4 text-center mb-0">
+                <small class="text-muted d-block">Total Classes</small>
+                <h3 class="mt-2 fw-bold text-dark">{{ total_classes }}</h3>
             </div>
-
         </div>
-
-    </div>
-
-
-    <!-- PRESENT -->
-
-    <div class="col-md-4 mb-3">
-
-        <div class="card border-success shadow-sm h-100">
-
-            <div class="card-body text-center">
-
-                <small class="text-muted">
-                    Present
-                </small>
-
-                <h3 class="text-success mt-2">
-
-                    {{ total_present }}
-
-                </h3>
-
+        <!-- PRESENT -->
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="student-card p-4 text-center mb-0">
+                <small class="text-muted d-block">Present</small>
+                <h3 class="text-success mt-2 fw-bold">{{ total_present }}</h3>
             </div>
-
         </div>
-
-    </div>
-
-
-    <!-- ABSENT -->
-
-    <div class="col-md-4 mb-3">
-
-        <div class="card border-danger shadow-sm h-100">
-
-            <div class="card-body text-center">
-
-                <small class="text-muted">
-                    Absent
-                </small>
-
-                <h3 class="text-danger mt-2">
-
-                    {{ total_absent }}
-
-                </h3>
-
+        <!-- ABSENT -->
+        <div class="col-md-4 mb-0">
+            <div class="student-card p-4 text-center mb-0">
+                <small class="text-muted d-block">Absent</small>
+                <h3 class="text-danger mt-2 fw-bold">{{ total_absent }}</h3>
             </div>
-
         </div>
-
     </div>
 
-</div>
-
-
-<!-- ========================================= -->
-<!-- ATTENDANCE WARNING -->
-<!-- ========================================= -->
-
-{% if total_classes > 0 %}
-
-    {% if overall_percentage < 75 %}
-
-        <div class="alert alert-danger shadow-sm">
-
-            <strong>Attendance Warning!</strong>
-
-            Your overall attendance is below 75%.
-            Please improve your attendance.
-
-        </div>
-
-    {% elif overall_percentage < 80 %}
-
-        <div class="alert alert-warning shadow-sm">
-
-            <strong>Attendance Notice!</strong>
-
-            Your attendance is close to the minimum requirement.
-
-        </div>
-
-    {% else %}
-
-        <div class="alert alert-success shadow-sm">
-
-            <strong>Good Attendance!</strong>
-
-            Your attendance is above the minimum requirement.
-
-        </div>
-
+    <!-- ATTENDANCE WARNING -->
+    {% if total_classes > 0 %}
+        {% if overall_percentage < 75 %}
+            <div class="alert alert-danger shadow-sm rounded-3 mb-4">
+                <strong>Attendance Warning!</strong> Your overall attendance is below 75%. Please improve your attendance rate to meet the minimum academic criteria.
+            </div>
+        {% elif overall_percentage < 80 %}
+            <div class="alert alert-warning shadow-sm rounded-3 mb-4">
+                <strong>Attendance Notice!</strong> Your attendance is close to the minimum requirement.
+            </div>
+        {% else %}
+            <div class="alert alert-success shadow-sm rounded-3 mb-4">
+                <strong>Good Attendance!</strong> Your attendance rate is above the minimum requirement. Keep it up!
+            </div>
+        {% endif %}
     {% endif %}
 
-{% endif %}
-
-
-<!-- ========================================= -->
-<!-- SUBJECT-WISE ATTENDANCE -->
-<!-- ========================================= -->
-
-<div class="card shadow-sm mb-4">
-
-    <div class="card-header bg-dark text-white">
-
-        <h5 class="mb-0">
-
-            Subject-wise Attendance
-
-        </h5>
-
-    </div>
-
-
-    <div class="card-body">
-
-        {% if attendance_summary %}
-
-
-            <div class="table-responsive">
-
-                <table class="table table-bordered table-hover align-middle">
-
-                    <thead class="table-light">
-
-                        <tr>
-
-                            <th>
-                                Subject
-                            </th>
-
-                            <th>
-                                Semester
-                            </th>
-
-                            <th>
-                                Total Classes
-                            </th>
-
-                            <th>
-                                Present
-                            </th>
-
-                            <th>
-                                Absent
-                            </th>
-
-                            <th>
-                                Attendance
-                            </th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-
-                        {% for item in attendance_summary %}
-
-
+    <!-- SUBJECT-WISE ATTENDANCE -->
+    <div class="student-card p-0 mb-4">
+        <div class="card-header px-4 py-3 border-bottom">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-calendar2-check text-primary me-2"></i> Subject-wise Attendance</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if attendance_summary %}
+                <div class="table-responsive">
+                    <table class="table resulttable align-middle mb-0">
+                        <thead>
                             <tr>
-
-
-                                <!-- SUBJECT -->
-
-                                <td>
-
-                                    <strong>
-
-                                        {{ item.subject.subject_code }}
-
-                                    </strong>
-
-                                    -
-
-                                    {{ item.subject.subject_name }}
-
-                                </td>
-
-
-                                <!-- SEMESTER -->
-
-                                <td>
-
-                                    <span class="badge bg-primary">
-
-                                        Semester
-                                        {{ item.subject.semester }}
-
-                                    </span>
-
-                                </td>
-
-
-                                <!-- TOTAL -->
-
-                                <td>
-
-                                    {{ item.total }}
-
-                                </td>
-
-
-                                <!-- PRESENT -->
-
-                                <td class="text-success">
-
-                                    <strong>
-
-                                        {{ item.present }}
-
-                                    </strong>
-
-                                </td>
-
-
-                                <!-- ABSENT -->
-
-                                <td class="text-danger">
-
-                                    <strong>
-
-                                        {{ item.absent }}
-
-                                    </strong>
-
-                                </td>
-
-
-                                <!-- PERCENTAGE -->
-
-                                <td>
-
-
-                                    {% if item.percentage >= 75 %}
-
-                                        <span class="badge bg-success">
-
-                                            {{ item.percentage }}%
-
-                                        </span>
-
-
-                                    {% elif item.percentage >= 60 %}
-
-                                        <span class="badge bg-warning text-dark">
-
-                                            {{ item.percentage }}%
-
-                                        </span>
-
-
-                                    {% else %}
-
-                                        <span class="badge bg-danger">
-
-                                            {{ item.percentage }}%
-
-                                        </span>
-
-                                    {% endif %}
-
-
-                                </td>
-
-
+                                <th class="ps-4">Subject</th>
+                                <th>Semester</th>
+                                <th class="text-center">Total Classes</th>
+                                <th class="text-center">Present</th>
+                                <th class="text-center">Absent</th>
+                                <th class="text-center">Attendance</th>
                             </tr>
-
-
-                        {% endfor %}
-
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-
-        {% else %}
-
-
-            <div class="alert alert-info mb-0">
-
-                No attendance records are available yet.
-
-            </div>
-
-
-        {% endif %}
-
+                        </thead>
+                        <tbody>
+                            {% for item in attendance_summary %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <strong>{{ item.subject.subject_code }}</strong> - {{ item.subject.subject_name }}
+                                    </td>
+                                    <td>
+                                        <span class="semester">Semester {{ item.subject.semester }}</span>
+                                    </td>
+                                    <td class="text-center">{{ item.total }}</td>
+                                    <td class="text-center text-success fw-bold">{{ item.present }}</td>
+                                    <td class="text-center text-danger fw-bold">{{ item.absent }}</td>
+                                    <td class="text-center">
+                                        {% if item.percentage >= 75 %}
+                                            <span class="status active">{{ item.percentage }}%</span>
+                                        {% elif item.percentage >= 60 %}
+                                            <span class="status onleave">{{ item.percentage }}%</span>
+                                        {% else %}
+                                            <span class="status left">{{ item.percentage }}%</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4 text-center text-muted small">No attendance records are available yet.</div>
+            {% endif %}
+        </div>
     </div>
 
-</div>
-
-
-<!-- ========================================= -->
-<!-- ATTENDANCE RULE -->
-<!-- ========================================= -->
-
-<div class="card shadow-sm">
-
-    <div class="card-body">
-
-        <h6 class="mb-2">
-            Attendance Requirement
-        </h6>
-
-        <p class="text-muted mb-0">
-
-            Students should maintain at least
-            <strong>75%</strong>
-            attendance in their classes.
-
+    <!-- ATTENDANCE RULE -->
+    <div class="student-card p-4">
+        <h6 class="mb-2 fw-bold text-dark"><i class="bi bi-info-circle text-primary me-1"></i> Attendance Requirement</h6>
+        <p class="text-muted mb-0 small">
+            Students should maintain at least <strong>75%</strong> attendance in all courses to qualify for examinations.
         </p>
-
     </div>
 
 </div>
-
 
 {% endblock %}

@@ -6,345 +6,207 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-
+<!-- HEADER & ACTION -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <div>
-        <h2 class="mb-1">Teacher Details</h2>
-
-        <p class="text-muted mb-0">
-            Complete teacher profile
-        </p>
+        <h2 class="fw-bold text-dark mb-1">Teacher Profile</h2>
+        <p class="text-muted mb-0">Detailed personal, professional, and academic overview.</p>
     </div>
-
-    <a
-        href="{% url 'teachers:list' %}"
-        class="btn btn-secondary"
-    >
-        ← Back to Teachers
-    </a>
-
+    <div class="d-flex gap-2">
+        {% if can_edit_this_teacher %}
+            <a href="{% url 'teachers:edit_teacher' teacher_id=teacher.teacher_id %}" class="primarybutton bg-secondary text-decoration-none" style="background-color: #475569;">
+                <i class="bi bi-pencil-square"></i> Edit Profile
+            </a>
+        {% endif %}
+        <a href="{% url 'teachers:list' %}" class="backbutton">
+            <i class="bi bi-arrow-left"></i> Back to Directory
+        </a>
+    </div>
 </div>
 
-
-<!-- HEADER -->
-
-<div class="card shadow-sm mb-4">
-
-    <div class="card-header bg-dark text-white">
-
-        <div class="d-flex justify-content-between align-items-center">
-
-            <div>
-
-                <h4 class="mb-0">
-                    {{ teacher.first_name }}
-                    {{ teacher.last_name }}
-                </h4>
-
-                <small>
-                    Teacher ID: {{ teacher.teacher_id }}
-                </small>
-
-            </div>
-
-
-            {% if teacher.role == "HOD" %}
-
-                <span class="badge bg-warning text-dark">
-                    Head of Department
-                </span>
-
-            {% else %}
-
-                <span class="badge bg-primary">
-                    Teacher
-                </span>
-
-            {% endif %}
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- PERSONAL INFORMATION -->
-
-<div class="card shadow-sm mb-4">
-
-    <div class="card-header">
-
-        <h5 class="mb-0">
-            Personal Information
-        </h5>
-
-    </div>
-
-
-    <div class="card-body">
-
-        <div class="row">
-
-            <div class="col-md-4 mb-3">
-
-                <strong>Teacher ID</strong>
-
-                <div>
-                    {{ teacher.teacher_id }}
-                </div>
-
-            </div>
-
-
-            <div class="col-md-4 mb-3">
-
-                <strong>Full Name</strong>
-
-                <div>
-                    {{ teacher.first_name }}
-                    {{ teacher.last_name }}
-                </div>
-
-            </div>
-
-
-            <div class="col-md-4 mb-3">
-
-                <strong>Date of Birth</strong>
-
-                <div>
-
-                    {% if teacher.date_of_birth %}
-                        {{ teacher.date_of_birth|date:"F d, Y" }}
-                    {% else %}
-                        —
-                    {% endif %}
-
-                </div>
-
-            </div>
-
-
-            <div class="col-md-4 mb-3">
-
-                <strong>Age</strong>
-
-                <div>
-
-                    {% if teacher.calculate_age %}
-                        {{ teacher.calculate_age }} years
-                    {% else %}
-                        —
-                    {% endif %}
-
-                </div>
-
-            </div>
-
-
-            <div class="col-md-4 mb-3">
-
-                <strong>Department</strong>
-
-                <div>
-                    {{ teacher.department }}
-                </div>
-
-            </div>
-
-
-            <div class="col-md-4 mb-3">
-
-                <strong>Role</strong>
-
-                <div>
-
+<!-- PROFILE SUMMARY CARD -->
+<div class="profilecard mb-4">
+    <div class="card-body py-4">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <h3 class="fw-bold text-dark mb-0">
+                        {{ teacher.first_name }} {{ teacher.last_name }}
+                    </h3>
                     {% if teacher.role == "HOD" %}
-
-                        <span class="badge bg-warning text-dark">
-                            Head of Department
-                        </span>
-
-                    {% else %}
-
-                        <span class="badge bg-primary">
-                            Teacher
-                        </span>
-
+                        <span class="status hod py-1 px-3 fw-bold" style="font-size: 0.75rem; border-radius: 6px;">Head of Department</span>
                     {% endif %}
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- PROFESSIONAL INFORMATION -->
-
-<div class="card shadow-sm mb-4">
-
-    <div class="card-header">
-
-        <h5 class="mb-0">
-            Professional Information
-        </h5>
-
-    </div>
-
-
-    <div class="card-body">
-
-        <div class="row">
-
-            <div class="col-md-6 mb-3">
-
-                <strong>Qualification</strong>
-
-                <div>
-                    {{ teacher.qualification|default:"—" }}
-                </div>
-
-            </div>
-
-
-            <div class="col-md-6 mb-3">
-
-                <strong>Specialization</strong>
-
-                <div>
-                    {{ teacher.specialization|default:"—" }}
-                </div>
-
-            </div>
-
-
-            <div class="col-md-6 mb-3">
-
-                <strong>Joining Date</strong>
-
-                <div>
-                    {{ teacher.joining_date|date:"F d, Y" }}
-                </div>
-
-            </div>
-
-
-            <div class="col-md-6 mb-3">
-
-                <strong>Status</strong>
-
-                <div>
-
+                    
                     {% if teacher.status == "ACTIVE" %}
-
-                        <span class="badge bg-success">
-                            Active
-                        </span>
-
+                        <span class="status active py-1 px-3" style="font-size: 0.75rem;">Active</span>
                     {% elif teacher.status == "ON_LEAVE" %}
-
-                        <span class="badge bg-warning text-dark">
-                            On Leave
-                        </span>
-
+                        <span class="status onleave py-1 px-3" style="font-size: 0.75rem;">On Leave</span>
                     {% else %}
-
-                        <span class="badge bg-secondary">
-                            Left College
-                        </span>
-
+                        <span class="status left py-1 px-3" style="font-size: 0.75rem;">Left College</span>
                     {% endif %}
-
                 </div>
-
+                <p class="text-muted mt-2 mb-0">
+                    Department of {{ teacher.department }} &bull; Teacher ID: <span class="studentid font-monospace">{{ teacher.teacher_id }}</span>
+                </p>
             </div>
-
+            <!-- Statistics badges -->
+            <div class="col-md-4 text-md-end">
+                <div class="d-flex gap-2 justify-content-md-end">
+                    <div class="border rounded px-3 py-2 bg-light text-center">
+                        <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.65rem;">Attendance Taken</small>
+                        <strong class="text-dark" style="font-size: 1.1rem;">{{ attendance_count }}</strong>
+                    </div>
+                    <div class="border rounded px-3 py-2 bg-light text-center">
+                        <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.65rem;">Results Processed</small>
+                        <strong class="text-dark" style="font-size: 1.1rem;">{{ results_count }}</strong>
+                    </div>
+                </div>
+            </div>
         </div>
-
     </div>
-
 </div>
 
+<!-- DETAILS ACCORDION OR PANELS -->
+<div class="row">
+    <!-- Main profile details -->
+    <div class="col-md-6 mb-4">
+        <!-- Personal & Contact -->
+        <div class="profilecard h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person-circle me-2 text-primary"></i> Personal & Contact Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless align-middle mb-0" style="font-size: 0.9rem;">
+                    <tr>
+                        <td class="text-muted ps-0 py-2" style="width: 35%;">Teacher ID</td>
+                        <td class="text-dark fw-semibold py-2">{{ teacher.teacher_id }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Full Name</td>
+                        <td class="text-dark fw-semibold py-2">{{ teacher.first_name }} {{ teacher.last_name }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Email</td>
+                        <td class="py-2"><a href="mailto:{{ teacher.email }}">{{ teacher.email }}</a></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Phone</td>
+                        <td class="py-2"><a href="tel:{{ teacher.phone }}">{{ teacher.phone }}</a></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Date of Birth</td>
+                        <td class="text-dark py-2">
+                            {% if teacher.date_of_birth %}
+                                {{ teacher.date_of_birth|date:"F d, Y" }} ({{ teacher.calculate_age }} years old)
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Blood Group</td>
+                        <td class="text-dark py-2"><span class="badge bg-light text-danger border">{{ teacher.blood_group|default:"—" }}</span></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Address</td>
+                        <td class="text-dark py-2">{{ teacher.address|default:"—" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
 
-<!-- CONTACT -->
+    <div class="col-md-6 mb-4">
+        <!-- Professional information -->
+        <div class="profilecard h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-briefcase-fill me-2 text-primary"></i> Professional Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless align-middle mb-0" style="font-size: 0.9rem;">
+                    <tr>
+                        <td class="text-muted ps-0 py-2" style="width: 35%;">Department</td>
+                        <td class="text-dark fw-semibold py-2">{{ teacher.department }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Role</td>
+                        <td class="text-dark fw-semibold py-2">
+                            {% if teacher.role == "HOD" %}
+                                Head of Department (HOD)
+                            {% else %}
+                                Teacher / Instructor
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Qualification</td>
+                        <td class="text-dark py-2">{{ teacher.qualification|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Specialization</td>
+                        <td class="text-dark py-2">{{ teacher.specialization|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Joining Date</td>
+                        <td class="text-dark py-2">{{ teacher.joining_date|date:"F d, Y" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Salary Type</td>
+                        <td class="text-dark py-2">{{ teacher.get_salary_type_display }}</td>
+                    </tr>
+                    {% if user.is_staff or user.is_superuser %}
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Base Salary</td>
+                        <td class="text-dark fw-semibold py-2">Rs. {{ teacher.salary|floatformat:2 }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 
-<div class="card shadow-sm mb-4">
-
+<!-- ACADEMIC ASSIGNMENTS -->
+<div class="profilecard mb-4">
     <div class="card-header">
-
-        <h5 class="mb-0">
-            Contact Information
-        </h5>
-
+        <h5 class="mb-0"><i class="bi bi-journal-bookmark-fill me-2 text-primary"></i> Academic Course Assignments</h5>
     </div>
-
-
-    <div class="card-body">
-
-        <div class="row">
-
-            <div class="col-md-6 mb-3">
-
-                <strong>Email</strong>
-
-                <div>
-
-                    <a href="mailto:{{ teacher.email }}">
-                        {{ teacher.email }}
-                    </a>
-
-                </div>
-
+    <div class="card-body p-0">
+        {% if assignments %}
+            <div class="table-responsive">
+                <table class="table resulttable align-middle mb-0" style="font-size: 0.9rem;">
+                    <thead>
+                        <tr>
+                            <th class="ps-4" style="width: 25%;">Academic Year</th>
+                            <th style="width: 20%;">Semester</th>
+                            <th>Assigned Course</th>
+                            <th class="text-center" style="width: 15%;">Credits</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assign in assignments %}
+                        <tr>
+                            <td class="ps-4 fw-semibold text-dark">{{ assign.academic_year }}</td>
+                            <td>
+                                <span class="semester" style="padding: 2px 6px; font-size: 0.8rem;">Semester {{ assign.subject.semester }}</span>
+                            </td>
+                            <td>
+                                <div class="text-dark fw-semibold">{{ assign.subject.subject_name }}</div>
+                                <small class="text-muted font-monospace" style="font-size: 0.75rem;">{{ assign.subject.subject_code }}</small>
+                            </td>
+                            <td class="text-center font-monospace">{{ assign.subject.credit_hours }} Hrs</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-
-
-            <div class="col-md-6 mb-3">
-
-                <strong>Phone</strong>
-
-                <div>
-
-                    <a href="tel:{{ teacher.phone }}">
-                        {{ teacher.phone }}
-                    </a>
-
-                </div>
-
+        {% else %}
+            <div class="p-4 text-center text-muted small">
+                <i class="bi bi-exclamation-circle d-block mb-1" style="font-size: 1.5rem;"></i>
+                No academic assignments found for this teacher.
             </div>
-
-
-            <div class="col-md-12 mb-3">
-
-                <strong>Address</strong>
-
-                <div>
-                    {{ teacher.address|default:"—" }}
-                </div>
-
-            </div>
-
-        </div>
-
+        {% endif %}
     </div>
-
-</div>
-
-
-<div class="d-flex gap-2">
-
-    <a
-        href="{% url 'teachers:list' %}"
-        class="btn btn-secondary"
-    >
-        ← Back to Teachers
-    </a>
-
 </div>
 
 {% endblock %}

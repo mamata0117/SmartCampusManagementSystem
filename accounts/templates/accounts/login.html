@@ -6,117 +6,73 @@
 
 <div class="container">
 
-    <div class="row justify-content-center align-items-center"
-         style="min-height: 75vh;">
+    <div class="row justify-content-center align-items-center" style="min-height: 70vh;">
 
         <div class="col-md-5 col-lg-4">
 
-            <div class="card shadow border-0">
+            <div class="profilecard">
 
                 <div class="card-body p-4">
 
                     <div class="text-center mb-4">
-
-                        <h2 class="fw-bold">
-                            Smart Campus
-                        </h2>
-
-                        <p class="text-muted mb-0">
-                            Campus Management System
-                        </p>
-
+                        <h3 class="fw-bold text-dark mb-1">Smart Campus</h3>
+                        <p class="text-muted small mb-0">Campus Management System</p>
                     </div>
 
+                    <h5 class="text-center text-dark fw-bold mb-4">Welcome Back</h5>
 
-                    <h4 class="text-center mb-4">
-                        Welcome Back
-                    </h4>
-
-
-                    {% if form.errors %}
-
-                    <div class="alert alert-danger">
-                        Username or password is incorrect.
-                        Please try again.
-                    </div>
-
+                    {% if autologin %}
+                        <div class="alert alert-info py-2 rounded-3 text-center small mb-3">
+                            Signing in as {{ demo_role_label }} ({{ prefill_username }})…
+                        </div>
                     {% endif %}
 
+                    {% if form.errors %}
+                        <div class="alert alert-danger py-2 rounded-3 text-center small mb-3">
+                            Roll number / username or password is incorrect.
+                        </div>
+                    {% endif %}
 
-                    <form method="post">
+                    <form method="post" action="{% url 'login' %}" id="login-form">
 
                         {% csrf_token %}
 
-
-                        <div class="mb-3">
-
-                            <label for="id_username"
-                                   class="form-label">
-                                Username
-                            </label>
-
+                        <div class="formgroup">
+                            <label for="id_username" class="formlabel">Roll Number / Username</label>
                             <input
                                 type="text"
                                 name="username"
                                 id="id_username"
-                                class="form-control"
-                                placeholder="Enter your username"
+                                class="forminput"
+                                placeholder="Student roll number or role username"
+                                value="{{ prefill_username|default:'' }}"
                                 required
                                 autofocus
                             >
-
                         </div>
 
-
-                        <div class="mb-3">
-
-                            <label for="id_password"
-                                   class="form-label">
-                                Password
-                            </label>
-
+                        <div class="formgroup">
+                            <label for="id_password" class="formlabel">Password</label>
                             <input
                                 type="password"
                                 name="password"
                                 id="id_password"
-                                class="form-control"
+                                class="forminput"
                                 placeholder="Enter your password"
+                                value="{{ prefill_password|default:'' }}"
                                 required
                             >
-
                         </div>
 
-
                         {% if next %}
-
-                            <input
-                                type="hidden"
-                                name="next"
-                                value="{{ next }}"
-                            >
-
+                            <input type="hidden" name="next" value="{{ next }}">
                         {% endif %}
 
-
-                        <button
-                            type="submit"
-                            class="btn btn-primary w-100 py-2">
+                        <button type="submit" class="primarybutton w-100 justify-content-center py-2 mt-2">
                             Login
                         </button>
 
                     </form>
-
-
-                    <div class="text-center mt-4">
-
-                        <p class="text-muted mb-0">
-                            Don't have an account?
-                            <a href="{% url 'register' %}">
-                                Register
-                            </a>
-                        </p>
-
-                    </div>
 
                 </div>
 
@@ -127,5 +83,11 @@
     </div>
 
 </div>
+
+{% if autologin %}
+<script>
+    document.getElementById("login-form").submit();
+</script>
+{% endif %}
 
 {% endblock %}

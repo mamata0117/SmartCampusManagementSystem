@@ -1,5 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.core.exceptions import PermissionDenied
 
 from .forms import StudentForm
 from .models import Student
@@ -7,6 +8,13 @@ from .models import Student
 
 @login_required
 def student_list(request):
+    is_staff = request.user.is_staff or request.user.is_superuser
+    from teachers.models import Teacher
+    is_teacher = Teacher.for_user(request.user) is not None
+    
+    if not (is_staff or is_teacher):
+        raise PermissionDenied("You do not have permission to view the student list.")
+        
     students = Student.objects.all().order_by("student_id")
 
     return render(request, "students/student_list.html", {
@@ -16,6 +24,14 @@ def student_list(request):
 
 @login_required
 def student_detail(request, student_id):
+    is_staff = request.user.is_staff or request.user.is_superuser
+    from teachers.models import Teacher
+    is_teacher = Teacher.for_user(request.user) is not None
+    is_self = Student.is_self(request.user, student_id)
+    
+    if not (is_staff or is_teacher or is_self):
+        raise PermissionDenied("You do not have permission to view this student profile.")
+        
     student = get_object_or_404(Student, student_id=student_id)
 
     return render(request, "students/student_detail.html", {
@@ -23,14 +39,27 @@ def student_detail(request, student_id):
     })
 
 
+from django.contrib import messages
+
 @login_required
 def student_create(request):
+    if not (request.user.is_staff or request.user.is_superuser):
+        messages.error(request, "Only administrators and staff can register new students.")
+        return redirect("students:list")
+
     if request.method == "POST":
         form = StudentForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            student = form.save()
+            messages.success(
+                request,
+                f"Student {student.first_name} {student.last_name} was registered. "
+                f"Login: {student.login_username()} / {Student.DEFAULT_PASSWORD}"
+            )
             return redirect("students:list")
+        else:
+            messages.error(request, "Please correct the errors below.")
     else:
         form = StudentForm()
 
@@ -42,6 +71,10 @@ def student_create(request):
 
 @login_required
 def student_update(request, student_id):
+    if not (request.user.is_staff or request.user.is_superuser):
+        messages.error(request, "Only administrators and staff can edit student records.")
+        return redirect("students:list")
+
     student = get_object_or_404(Student, student_id=student_id)
 
     if request.method == "POST":
@@ -49,10 +82,13 @@ def student_update(request, student_id):
 
         if form.is_valid():
             form.save()
+            messages.success(request, f"Student {student.first_name} {student.last_name} was successfully updated.")
             return redirect(
                 "students:detail",
                 student_id=student.student_id
             )
+        else:
+            messages.error(request, "Please correct the errors below.")
     else:
         form = StudentForm(instance=student)
 
@@ -65,10 +101,18 @@ def student_update(request, student_id):
 
 @login_required
 def student_delete(request, student_id):
+    if not (request.user.is_staff or request.user.is_superuser):
+        messages.error(request, "Only administrators and staff can delete student records.")
+        return redirect("students:list")
+
     student = get_object_or_404(Student, student_id=student_id)
 
     if request.method == "POST":
+        login_user = student.user
         student.delete()
+        if login_user:
+            login_user.delete()
+        messages.success(request, "Student record was successfully deleted.")
         return redirect("students:list")
 
     return render(request, "students/student_confirm_delete.html", {
@@ -76,16 +120,34 @@ def student_delete(request, student_id):
     })
 @login_required
 def my_profile(request):
+    student = Student.for_user(request.user)
+    if student is None:
+        raise PermissionDenied("No student profile is linked to this login.")
+    return render(request, "students/my_profile.html", {"student": student})
 
-    student = get_object_or_404(
-        Student,
-        student_id=request.user.username
-    )
 
-    return render(
-        request,
-        "students/my_profile.html",
-        {
-            "student": student
-        }
-    )
+from teachers.models import Subject
+
+
+@login_required
+def student_schedule(request):
+    student = Student.for_user(request.user)
+    if student is None:
+        raise PermissionDenied("No student profile is linked to this login.")
+    subjects = Subject.objects.filter(department=student.department, semester=student.semester).order_by("subject_code")
+    return render(request, "students/schedule.html", {
+        "student": student,
+        "subjects": subjects,
+    })
+
+
+@login_required
+def student_courses(request):
+    student = Student.for_user(request.user)
+    if student is None:
+        raise PermissionDenied("No student profile is linked to this login.")
+    subjects = Subject.objects.filter(department=student.department).order_by("semester", "subject_code")
+    return render(request, "students/courses.html", {
+        "student": student,
+        "subjects": subjects,
+    })

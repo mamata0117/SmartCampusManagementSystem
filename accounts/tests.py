@@ -1,3 +1,245 @@
-from django.test import TestCase
+from django.contrib.auth.models import User
+from django.core.management import call_command
+from django.test import SimpleTestCase, TestCase
 
-# Create your tests here.
+from attendance.models import Attendance
+from config.db import database_config
+from fees.models import Payment
+from results.models import Result
+from students.models import Student
+from teachers.models import Subject, Teacher
+
+
+class LoginCredentialsCommandTest(TestCase):
+
+    def test_sync_sets_role_and_student_passwords(self):
+        student = Student.objects.create(
+            student_id="C1-002",
+            first_name="Grace",
+            last_name="Hopper",
+            email="grace@campus.test",
+            phone="9812345679",
+            department="Computer",
+            semester=1,
+        )
+        teacher_user = User.objects.create_user(username="T900", password="old")
+        Teacher.objects.create(
+            teacher_id="T900",
+            user=teacher_user,
+            first_name="Jane",
+            last_name="Doe",
+            email="jane@campus.test",
+            phone="9812345680",
+            department="Computer",
+            role="TEACHER",
+        )
+
+        call_command("sync_login_credentials")
+
+        student.refresh_from_db()
+        self.assertTrue(
+            self.client.login(
+                username=student.roll_number,
+                password=Student.DEFAULT_PASSWORD,
+            )
+        )
+        self.client.logout()
+        self.assertTrue(self.client.login(username="T900", password="Teacher@123"))
+        self.client.logout()
+        self.assertTrue(self.client.login(username="Supervisor", password="Supervisor@123"))
+        self.client.logout()
+        self.assertTrue(self.client.login(username="Admin", password="Admin@123"))
+
+
+class DemoRoleLoginTest(TestCase):
+
+    def setUp(self):
+        self.student = Student.objects.create(
+            student_id="C1-004",
+            first_name="Grace",
+            last_name="Hopper",
+            email="grace2@campus.test",
+            phone="9812345681",
+            department="Computer",
+            semester=2,
+        )
+        teacher_user = User.objects.create_user(username="T901", password="old")
+        Teacher.objects.create(
+            teacher_id="T901",
+            user=teacher_user,
+            first_name="Jane",
+            last_name="Doe",
+            email="jane2@campus.test",
+            phone="9812345682",
+            department="Computer",
+            role="TEACHER",
+        )
+        hod_user = User.objects.create_user(username="T902", password="old")
+        Teacher.objects.create(
+            teacher_id="T902",
+            user=hod_user,
+            first_name="Anita",
+            last_name="Thapa",
+            email="hod@campus.test",
+            phone="9812345683",
+            department="Computer",
+            role="HOD",
+        )
+        call_command("sync_login_credentials")
+        self.student.refresh_from_db()
+
+    def test_demo_urls_prefill_role_credentials(self):
+        student_page = self.client.get("/login/as/student/")
+        self.assertEqual(student_page.status_code, 200)
+        self.assertContains(student_page, f'value="{self.student.roll_number}"')
+        self.assertContains(student_page, "Signing in as Student")
+
+        teacher_page = self.client.get("/login/as/teacher/")
+        self.assertContains(teacher_page, 'value="T901"')
+
+        hod_page = self.client.get("/login/as/hod/")
+        self.assertContains(hod_page, 'value="T902"')
+
+        super_page = self.client.get("/login/as/superuser/")
+        self.assertContains(super_page, 'value="Admin"')
+
+        supervisor_page = self.client.get("/login/as/supervisor/")
+        self.assertContains(supervisor_page, 'value="Supervisor"')
+
+    def test_prefilled_credentials_log_in_superuser(self):
+        response = self.client.post(
+            "/login/",
+            {"username": "Admin", "password": "Admin@123"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            int(self.client.session["_auth_user_id"]),
+            User.objects.get(username="Admin").pk,
+        )
+
+    def test_unknown_demo_role_is_404(self):
+        response = self.client.get("/login/as/dean/")
+        self.assertEqual(response.status_code, 404)
+
+    def test_login_page_hides_role_passwords(self):
+        response = self.client.get("/login/")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Student@123")
+        self.assertNotContains(response, "Teacher@123")
+        self.assertNotContains(response, "Supervisor@123")
+        self.assertNotContains(response, "Admin@123")
+        self.assertNotContains(response, "Don't have an account?")
+        self.assertNotContains(response, "Register")
+        self.assertEqual(self.client.get("/register/").status_code, 404)
+
+    def test_teacher_home_goes_to_teacher_dashboard(self):
+        self.client.login(username="T901", password="Teacher@123")
+        response = self.client.get("/")
+        self.assertRedirects(response, "/teachers/dashboard/")
+        dashboard = self.client.get("/teachers/dashboard/")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertContains(dashboard, "Jane")
+        self.assertContains(dashboard, "Take Attendance")
+        self.assertNotContains(dashboard, "Profile Association Required")
+
+    def test_hod_home_goes_to_teacher_dashboard(self):
+        self.client.login(username="T902", password="HOD@123")
+        response = self.client.get("/")
+        self.assertRedirects(response, "/teachers/dashboard/")
+        dashboard = self.client.get("/teachers/dashboard/")
+        self.assertContains(dashboard, "Head of Department")
+        self.assertContains(dashboard, "My Assigned Subjects")
+        self.assertContains(dashboard, "Faculty")
+
+    def test_admin_home_shows_admin_dashboard(self):
+        self.client.login(username="Admin", password="Admin@123")
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Administrative Controls")
+        self.assertContains(response, "Manage Results")
+        self.assertContains(response, "Manage Fees")
+        self.assertNotContains(response, "Profile Association Required")
+
+    def test_student_home_shows_student_dashboard(self):
+        self.client.login(
+            username=self.student.roll_number,
+            password=Student.DEFAULT_PASSWORD,
+        )
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Current Semester")
+        self.assertContains(response, "/fees/student/")
+        self.assertContains(response, "/results/student/")
+        self.assertContains(response, "/attendance/student/")
+        self.assertNotContains(response, "Advanced Web Engineering")
+        self.assertNotContains(response, "Profile Association Required")
+
+    def test_supervisor_home_shows_admin_dashboard(self):
+        self.client.login(username="Supervisor", password="Supervisor@123")
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Administrative Controls")
+        self.assertNotContains(response, "Profile Association Required")
+
+
+class SeedDemoDataTest(TestCase):
+
+    def test_seed_creates_attendance_payments_and_results(self):
+        Teacher.objects.create(
+            teacher_id="T-C-010",
+            first_name="Demo",
+            last_name="Lecturer",
+            email="demo.teacher@campus.test",
+            phone="9812345699",
+            department="Computer",
+            role="TEACHER",
+        )
+        student = Student.objects.create(
+            student_id="C1-090",
+            first_name="Demo",
+            last_name="Student",
+            email="demo.student@campus.test",
+            phone="9812345698",
+            department="Computer",
+            semester=4,
+        )
+
+        call_command("seed_demo_data")
+
+        self.assertTrue(Subject.objects.filter(department="Computer", semester=4).exists())
+        self.assertTrue(Attendance.objects.filter(student=student).exists())
+        self.assertTrue(Payment.objects.filter(student=student, status="APPROVED").exists())
+        self.assertTrue(Result.objects.filter(student=student, workflow_status="PUBLISHED").exists())
+        self.assertGreaterEqual(
+            Attendance.objects.filter(student=student).count(),
+            8,
+        )
+
+
+class RailwayDatabaseConfigTest(SimpleTestCase):
+
+    def test_database_url_overrides_split_vars(self):
+        env = {
+            "DATABASE_URL": "postgres://campus:secret@postgres.railway.internal:5432/railway",
+            "DB_NAME": "ignored",
+        }.get
+        config = database_config(env)
+        self.assertEqual(config["NAME"], "railway")
+        self.assertEqual(config["USER"], "campus")
+        self.assertEqual(config["PASSWORD"], "secret")
+        self.assertEqual(config["HOST"], "postgres.railway.internal")
+        self.assertEqual(config["PORT"], "5432")
+        self.assertEqual(config["OPTIONS"]["sslmode"], "require")
+
+    def test_split_vars_used_without_database_url(self):
+        env = {
+            "DB_NAME": "smartcampus",
+            "DB_USER": "gaz",
+            "DB_PASSWORD": "local",
+            "DB_HOST": "localhost",
+            "DB_PORT": "5432",
+        }.get
+        config = database_config(env)
+        self.assertEqual(config["NAME"], "smartcampus")
+        self.assertEqual(config["HOST"], "localhost")
+        self.assertNotIn("OPTIONS", config)

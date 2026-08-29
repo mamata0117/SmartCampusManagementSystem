@@ -41,12 +41,57 @@ class FeeStructure(models.Model):
         ]
     )
 
+    academic_year = models.CharField(
+        max_length=20,
+        default="2026"
+    )
+
+    tuition_fee = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        validators=[
+            MinValueValidator(0)
+        ]
+    )
+
+    library_fee = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        validators=[
+            MinValueValidator(0)
+        ]
+    )
+
+    exam_fee = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        validators=[
+            MinValueValidator(0)
+        ]
+    )
+
+    lab_fee = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        validators=[
+            MinValueValidator(0)
+        ]
+    )
+
+    is_active = models.BooleanField(
+        default=True
+    )
+
     class Meta:
 
         constraints = [
             models.UniqueConstraint(
-                fields=["department", "semester"],
-                name="unique_department_semester_fee"
+                fields=["department", "semester", "academic_year"],
+                name="unique_dept_sem_year_fee"
             )
         ]
 
@@ -55,11 +100,19 @@ class FeeStructure(models.Model):
             "semester"
         ]
 
+    def save(self, *args, **kwargs):
+        total_components = self.tuition_fee + self.library_fee + self.exam_fee + self.lab_fee
+        if total_components > 0:
+            self.semester_fee = total_components
+        else:
+            self.tuition_fee = self.semester_fee
+        super().save(*args, **kwargs)
+
     def __str__(self):
 
         return (
             f"{self.department} - "
-            f"Semester {self.semester} - "
+            f"Semester {self.semester} ({self.academic_year}) - "
             f"Rs. {self.semester_fee}"
         )
 
@@ -67,15 +120,15 @@ class FeeStructure(models.Model):
 class Payment(models.Model):
 
     PAYMENT_METHOD_CHOICES = [
-
-        # Bank Payments
-        ("NABIL", "Nabil Bank"),
-        ("GLOBAL_IME", "Global IME Bank"),
-        ("NIC_ASIA", "NIC ASIA Bank"),
-
-        # Digital Wallets
+        ("BANK", "Bank"),
         ("ESEWA", "eSewa"),
         ("KHALTI", "Khalti"),
+    ]
+
+    STATUS_CHOICES = [
+        ("PENDING", "Pending"),
+        ("APPROVED", "Approved"),
+        ("REJECTED", "Rejected"),
     ]
 
     student = models.ForeignKey(
@@ -114,10 +167,27 @@ class Payment(models.Model):
         null=True
     )
 
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="PENDING"
+    )
+
+    rejection_reason = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    payment_proof = models.FileField(
+        upload_to="payment_proofs/",
+        blank=True,
+        null=True
+    )
+
     def __str__(self):
 
         return (
             f"{self.student.student_id} - "
             f"Semester {self.semester} - "
-            f"Rs. {self.amount}"
+            f"Rs. {self.amount} ({self.status})"
         )

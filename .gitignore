@@ -1,19 +1,27 @@
 # Virtual environment
 venv/
 
-# Environment variables
+# Environment variables / secrets
 .env
+.env.*
+!.env.example
 
 # Python cache
 __pycache__/
 *.py[cod]
+*.egg-info/
+.pytest_cache/
 
-# Django database (if using SQLite)
+# Django
 db.sqlite3
+media/
+staticfiles/
+*.log
 
-# VS Code
-.vscode/
+# Credentials export
+Login_Details.pdf
 
-# OS files
+# OS / editor
 .DS_Store
 Thumbs.db
+.vscode/

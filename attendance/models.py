@@ -47,9 +47,9 @@ class Attendance(models.Model):
                 "Student and subject must belong to the same department."
             )
 
-        if self.student.semester != self.assignment.subject.semester:
+        if self.student.semester < self.assignment.subject.semester:
             raise ValidationError(
-                "Student semester does not match the subject semester."
+                "Student semester cannot be less than the subject semester."
             )
 
     class Meta:

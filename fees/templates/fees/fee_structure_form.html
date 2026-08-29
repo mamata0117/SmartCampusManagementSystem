@@ -1,0 +1,138 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}{{ title }} | Smart Campus{% endblock %}
+
+{% block content %}
+
+<!-- HEADER & ACTION -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">{{ title }}</h2>
+        <p class="text-muted mb-0">Configure overall and component-level fees for a department and semester.</p>
+    </div>
+    <a href="{% url 'fees:admin_dashboard' %}" class="backbutton">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- FORM CARD -->
+<div class="profilecard mb-4" style="max-width: 650px;">
+    <div class="card-header py-3">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-gear-fill me-2 text-primary"></i> Fee Structure Configuration</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger mb-3">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="row">
+                <!-- Department -->
+                <div class="col-md-6 mb-3">
+                    <label class="formlabel small fw-semibold text-muted mb-1">{{ form.department.label }}</label>
+                    {{ form.department }}
+                    {% if form.department.errors %}
+                        <div class="text-danger small mt-1">{{ form.department.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Semester -->
+                <div class="col-md-6 mb-3">
+                    <label class="formlabel small fw-semibold text-muted mb-1">{{ form.semester.label }}</label>
+                    {{ form.semester }}
+                    {% if form.semester.errors %}
+                        <div class="text-danger small mt-1">{{ form.semester.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Academic Year -->
+                <div class="col-md-6 mb-3">
+                    <label class="formlabel small fw-semibold text-muted mb-1">{{ form.academic_year.label }}</label>
+                    {{ form.academic_year }}
+                    {% if form.academic_year.errors %}
+                        <div class="text-danger small mt-1">{{ form.academic_year.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <!-- Active Toggle -->
+                <div class="col-md-6 mb-3 d-flex align-items-center pt-3">
+                    <div class="form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label fw-semibold text-muted small ms-1" for="{{ form.is_active.id_for_label }}">
+                            Active / Publish structure
+                        </label>
+                    </div>
+                    {% if form.is_active.errors %}
+                        <div class="text-danger small mt-1">{{ form.is_active.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <hr class="my-3 text-muted">
+
+            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-cash-stack me-1"></i> Component Breakdown (Rs.)</h6>
+
+            <div class="row">
+                <!-- Tuition Fee -->
+                <div class="col-md-6 mb-3">
+                    <label class="formlabel small fw-semibold text-muted mb-1">Tuition Fee</label>
+                    {{ form.tuition_fee }}
+                    {% if form.tuition_fee.errors %}
+                        <div class="text-danger small mt-1">{{ form.tuition_fee.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Library Fee -->
+                <div class="col-md-6 mb-3">
+                    <label class="formlabel small fw-semibold text-muted mb-1">Library Fee</label>
+                    {{ form.library_fee }}
+                    {% if form.library_fee.errors %}
+                        <div class="text-danger small mt-1">{{ form.library_fee.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Exam Fee -->
+                <div class="col-md-6 mb-3">
+                    <label class="formlabel small fw-semibold text-muted mb-1">Exam Fee</label>
+                    {{ form.exam_fee }}
+                    {% if form.exam_fee.errors %}
+                        <div class="text-danger small mt-1">{{ form.exam_fee.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Lab Fee -->
+                <div class="col-md-6 mb-3">
+                    <label class="formlabel small fw-semibold text-muted mb-1">Lab Fee</label>
+                    {{ form.lab_fee }}
+                    {% if form.lab_fee.errors %}
+                        <div class="text-danger small mt-1">{{ form.lab_fee.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="alert alert-info py-2 px-3 small mt-2">
+                <i class="bi bi-info-circle me-1"></i> Leaving components empty or at zero will automatically set the Tuition Fee to equal the current semester's base total fee.
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="primarybutton px-4 py-2 border-0">
+                    Save Structure
+                </button>
+                <a href="{% url 'fees:admin_dashboard' %}" class="btn btn-secondary py-2 px-4" style="border-radius: 8px;">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

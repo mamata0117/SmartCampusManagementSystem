@@ -1,0 +1,249 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Results Dashboard | Smart Campus{% endblock %}
+
+{% block content %}
+
+<!-- HEADER & ACTION -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Academic Results Controller</h2>
+        <p class="text-muted mb-0">
+            {% if is_supervisor %}
+                Logged in as <strong>Supervisor</strong>. Review, approve, and officially publish grades.
+            {% else %}
+                Logged in as <strong>Teacher</strong>. Record marks and submit them for review.
+            {% endif %}
+        </p>
+    </div>
+    {% if not is_supervisor %}
+        <a href="{% url 'teachers:dashboard' %}" class="backbutton text-decoration-none">
+            <i class="bi bi-arrow-left"></i> Teacher Dashboard
+        </a>
+    {% else %}
+        <a href="{% url 'home' %}" class="backbutton text-decoration-none">
+            <i class="bi bi-arrow-left"></i> Admin Dashboard
+        </a>
+    {% endif %}
+</div>
+
+<!-- STATS SUMMARY CARDS (SUPERVISOR STYLE) -->
+<div class="row g-3 mb-4">
+    <!-- Pending Review -->
+    <div class="col-6 col-md-3">
+        <div class="dashboardcard d-flex align-items-center gap-3 py-3 bg-white">
+            <div class="staticon yellow">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Pending Review</small>
+                <h4 class="mb-0 fw-bold text-warning">{{ results_pending }}</h4>
+            </div>
+        </div>
+    </div>
+    <!-- Approved -->
+    <div class="col-6 col-md-3">
+        <div class="dashboardcard d-flex align-items-center gap-3 py-3 bg-white">
+            <div class="staticon blue">
+                <i class="bi bi-patch-check-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Approved Sheets</small>
+                <h4 class="mb-0 fw-bold text-primary">{{ results_approved }}</h4>
+            </div>
+        </div>
+    </div>
+    <!-- Published -->
+    <div class="col-6 col-md-3">
+        <div class="dashboardcard d-flex align-items-center gap-3 py-3 bg-white">
+            <div class="staticon green">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Published Sheets</small>
+                <h4 class="mb-0 fw-bold text-success">{{ results_published }}</h4>
+            </div>
+        </div>
+    </div>
+    <!-- Correction Required -->
+    <div class="col-6 col-md-3">
+        <div class="dashboardcard d-flex align-items-center gap-3 py-3 bg-white">
+            <div class="staticon red">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Correction Required</small>
+                <h4 class="mb-0 fw-bold text-danger">{{ results_corrections }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FILTERS SECTION -->
+<div class="student-card p-4 mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold text-muted mb-1">Search Course/Code</label>
+            <input type="text" id="courseSearch" class="form-control form-control-sm" placeholder="e.g. CSC 301...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold text-muted mb-1">Department</label>
+            <select id="deptFilter" class="form-select form-select-sm">
+                <option value="">All Departments</option>
+                <option value="Computer">Computer Engineering</option>
+                <option value="Civil">Civil Engineering</option>
+                <option value="Electrical">Electrical Engineering</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold text-muted mb-1">Semester</label>
+            <select id="semesterFilter" class="form-select form-select-sm">
+                <option value="">All Semesters</option>
+                <option value="Semester 1">Semester 1</option>
+                <option value="Semester 2">Semester 2</option>
+                <option value="Semester 3">Semester 3</option>
+                <option value="Semester 4">Semester 4</option>
+            </select>
+        </div>
+        <div class="col-md-3 text-end pt-3">
+            <button onclick="clearFilters()" class="btn btn-sm btn-outline-secondary px-3 py-1">Clear Filters</button>
+        </div>
+    </div>
+</div>
+
+<!-- ALLOCATED SUBJECTS CARD -->
+<div class="resultcard mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold">
+            <i class="bi bi-journal-check text-primary me-2"></i>
+            {% if is_supervisor %}
+                Global Academic Allocations & Review
+            {% else %}
+                My Subject Assignments & Entry Progress
+            {% endif %}
+        </h6>
+        <span class="badge bg-secondary">{{ assignments|length }} Subjects</span>
+    </div>
+    <div class="card-body p-0">
+        {% if assignments %}
+            <div class="table-responsive">
+                <table class="table resulttable align-middle mb-0" style="font-size: 0.88rem;" id="dashboardTable">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Subject Code</th>
+                            <th>Subject Name</th>
+                            <th>Target Group</th>
+                            <th class="text-center">Credits</th>
+                            {% if is_supervisor or is_admin %}
+                                <th>Assigned Teacher</th>
+                            {% endif %}
+                            <th>Workflow Status</th>
+                            <th class="text-end pe-4" style="width: 25%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assignment in assignments %}
+                            <tr class="subject-row" data-dept="{{ assignment.subject.department }}" data-sem="Semester {{ assignment.subject.semester }}">
+                                <td class="ps-4 font-monospace fw-bold text-dark subject-code">
+                                    {{ assignment.subject.subject_code }}
+                                </td>
+                                <td class="subject-name">{{ assignment.subject.subject_name }}</td>
+                                <td>
+                                    <div class="fw-semibold text-dark">{{ assignment.subject.department }}</div>
+                                    <span class="semester" style="font-size: 0.75rem; padding: 1px 6px;">Semester {{ assignment.subject.semester }}</span>
+                                </td>
+                                <td class="font-monospace text-center">{{ assignment.subject.credit_hours }}</td>
+                                {% if is_supervisor or is_admin %}
+                                    <td class="small">
+                                        {% if assignment.teacher %}
+                                            {{ assignment.teacher.first_name }} {{ assignment.teacher.last_name }}
+                                        {% else %}
+                                            <span class="text-danger">Unassigned</span>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                                <td>
+                                    <span class="status {{ assignment.status_badge }} py-1 px-3" style="font-size: 0.78rem; font-weight: 700;">
+                                        {{ assignment.results_status }}
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        {% if is_supervisor or is_admin %}
+                                            {% if assignment.results_status == "Submitted" %}
+                                                <a href="{% url 'results:admin_review_subject_results' subject_id=assignment.subject.id %}" class="btn btn-sm btn-outline-warning py-1 px-2" style="font-size: 0.78rem;">
+                                                    <i class="bi bi-shield-shaded"></i> Review
+                                                </a>
+                                            {% elif assignment.results_status == "Approved" %}
+                                                <a href="{% url 'results:admin_review_subject_results' subject_id=assignment.subject.id %}" class="btn btn-sm btn-outline-info py-1 px-2" style="font-size: 0.78rem;">
+                                                    <i class="bi bi-eye"></i> View Approved
+                                                </a>
+                                            {% elif assignment.results_status == "Published" %}
+                                                <a href="{% url 'results:admin_review_subject_results' subject_id=assignment.subject.id %}" class="btn btn-sm btn-outline-success py-1 px-2" style="font-size: 0.78rem;">
+                                                    <i class="bi bi-eye"></i> View Published
+                                                </a>
+                                            {% else %}
+                                                <a href="{% url 'results:enter_results' subject_id=assignment.subject.id %}" class="btn btn-sm btn-outline-secondary py-1 px-2" style="font-size: 0.78rem;">
+                                                    <i class="bi bi-pencil-square"></i> Force Entry
+                                                </a>
+                                            {% endif %}
+                                        {% else %}
+                                            <a href="{% url 'results:enter_results' subject_id=assignment.subject.id %}" class="primarybutton btn-sm py-1 px-2" style="font-size: 0.78rem;">
+                                                <i class="bi bi-pencil-square"></i> Record Marks
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-5 text-center text-muted">
+                <i class="bi bi-journal-x fs-2 d-block mb-3"></i>
+                <p class="mb-0">No subject allocations found.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    const search = document.getElementById("courseSearch");
+    const dept = document.getElementById("deptFilter");
+    const semester = document.getElementById("semesterFilter");
+    const rows = document.querySelectorAll("#dashboardTable tbody .subject-row");
+
+    function runFilters() {
+        const query = search.value.toLowerCase().trim();
+        const selDept = dept.value;
+        const selSem = semester.value;
+
+        rows.forEach(row => {
+            const code = row.querySelector(".subject-code").textContent.toLowerCase();
+            const name = row.querySelector(".subject-name").textContent.toLowerCase();
+            const d = row.getAttribute("data-dept");
+            const s = row.getAttribute("data-sem");
+
+            let show = true;
+            if (query && !code.includes(query) && !name.includes(query)) show = false;
+            if (selDept && d !== selDept) show = false;
+            if (selSem && s !== selSem) show = false;
+
+            row.style.display = show ? "" : "none";
+        });
+    }
+
+    if (search) search.addEventListener("keyup", runFilters);
+    if (dept) dept.addEventListener("change", runFilters);
+    if (semester) semester.addEventListener("change", runFilters);
+
+    function clearFilters() {
+        if (search) search.value = "";
+        if (dept) dept.value = "";
+        if (semester) semester.value = "";
+        rows.forEach(r => r.style.display = "");
+    }
+</script>
+
+{% endblock %}

@@ -13,7 +13,14 @@ class Teacher(models.Model):
     ROLE_CHOICES = [
         ("TEACHER", "Teacher"),
         ("HOD", "Head of Department"),
+        ("SUPERVISOR", "Supervisor"),
     ]
+
+    ROLE_LOGIN = {
+        "TEACHER": "Teacher@123",
+        "HOD": "HOD@123",
+        "SUPERVISOR": "Supervisor@123",
+    }
 
     STATUS_CHOICES = [
         ("ACTIVE", "Active"),
@@ -25,6 +32,7 @@ class Teacher(models.Model):
         ("Computer", "Computer"),
         ("Architecture", "Architecture"),
         ("Electrical", "Electrical"),
+        ("Civil", "Civil Engineering"),
     ]
 
     BLOOD_GROUP_CHOICES = [
@@ -143,6 +151,35 @@ class Teacher(models.Model):
     # AGE CALCULATION
     # =================================================
 
+    @classmethod
+    def manager_for(cls, user):
+        teacher = cls.for_user(user)
+        if teacher and teacher.role == "HOD":
+            return teacher
+        return None
+
+    def can_manage(self, other):
+        if self.role != "HOD" or other is None:
+            return False
+        if other.role == "SUPERVISOR":
+            return False
+        return other.department == self.department
+
+    @classmethod
+    def login_for_role(cls, role, teacher_id, exclude_user=None):
+        password = cls.ROLE_LOGIN.get(role, f"{role.title()}@123")
+        return teacher_id, password
+
+    @classmethod
+    def for_user(cls, user):
+        if not user or not getattr(user, "is_authenticated", False):
+            return None
+        try:
+            return user.teacher_profile
+        except cls.DoesNotExist:
+            pass
+        return cls.objects.filter(teacher_id=user.username).first()
+
     def calculate_age(self):
 
         if not self.date_of_birth:
@@ -180,10 +217,51 @@ class Teacher(models.Model):
 
 
 # =================================================
-# SUBJECT
+# PROGRAM & SEMESTER
+# =================================================
+
+class Program(models.Model):
+    name = models.CharField(max_length=150, unique=True)
+    department = models.CharField(max_length=100, choices=Teacher.DEPARTMENT_CHOICES)
+
+    def __str__(self):
+        return self.name
+
+
+class Semester(models.Model):
+    program = models.ForeignKey(Program, on_delete=models.CASCADE, related_name="semesters")
+    semester_number = models.PositiveIntegerField()
+
+    def __str__(self):
+        return f"{self.program.name} - Semester {self.semester_number}"
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["program", "semester_number"],
+                name="unique_program_semester_num"
+            )
+        ]
+
+
+# =================================================
+# SUBJECT / COURSE
 # =================================================
 
 class Subject(models.Model):
+
+    COURSE_TYPE_CHOICES = [
+        ("Theory", "Theory"),
+        ("Practical", "Practical"),
+        ("Lab", "Lab"),
+        ("Project", "Project"),
+        ("Elective", "Elective"),
+    ]
+
+    COURSE_STATUS_CHOICES = [
+        ("Active", "Active"),
+        ("Inactive", "Inactive"),
+    ]
 
     department = models.CharField(
         max_length=100,
@@ -215,6 +293,31 @@ class Subject(models.Model):
         default=3
     )
 
+    program_ref = models.ForeignKey(
+        Program,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="subjects"
+    )
+
+    program = models.CharField(
+        max_length=150,
+        default="Bachelor of Civil Engineering"
+    )
+
+    course_type = models.CharField(
+        max_length=50,
+        choices=COURSE_TYPE_CHOICES,
+        default="Theory"
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=COURSE_STATUS_CHOICES,
+        default="Active"
+    )
+
     def __str__(self):
 
         return (
@@ -222,6 +325,14 @@ class Subject(models.Model):
             f"{self.subject_name} "
             f"(Semester {self.semester})"
         )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["subject_code", "program"],
+                name="unique_subject_code_program"
+            )
+        ]
 
 
 # =================================================

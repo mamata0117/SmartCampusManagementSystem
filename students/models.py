@@ -1,9 +1,12 @@
-from django.db import models
+from django.contrib.auth.models import User
 from django.core.validators import RegexValidator
+from django.db import models
 from django.utils import timezone
 
 
 class Student(models.Model):
+
+    DEFAULT_PASSWORD = "Student@123"
 
     STATUS_CHOICES = [
         ("ACTIVE", "Active"),
@@ -35,6 +38,21 @@ class Student(models.Model):
     student_id = models.CharField(
         max_length=20,
         unique=True
+    )
+
+    roll_number = models.CharField(
+        max_length=20,
+        unique=True,
+        null=True,
+        blank=True,
+    )
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="student_profile",
     )
 
     first_name = models.CharField(
@@ -233,6 +251,64 @@ class Student(models.Model):
             f"{sequence:02d}"
         )
 
+    @classmethod
+    def for_user(cls, user):
+        if not user or not getattr(user, "is_authenticated", False):
+            return None
+        try:
+            return user.student_profile
+        except cls.DoesNotExist:
+            pass
+        return cls.objects.filter(
+            models.Q(roll_number=user.username) | models.Q(student_id=user.username)
+        ).first()
+
+    @classmethod
+    def is_self(cls, user, student_id):
+        profile = cls.for_user(user)
+        return bool(profile and profile.student_id == student_id)
+
+    def login_username(self):
+        return self.roll_number or self.student_id
+
+    def _ensure_login_account(self):
+        username = self.login_username()
+        if not username:
+            return
+
+        user = self.user
+        if user is None:
+            user = User.objects.filter(username=username).first()
+            if user is None and self.student_id != username:
+                user = User.objects.filter(username=self.student_id).first()
+            if user is None:
+                user = User.objects.create_user(
+                    username=username,
+                    email=self.email or "",
+                    password=self.DEFAULT_PASSWORD,
+                    first_name=self.first_name,
+                    last_name=self.last_name,
+                )
+            type(self).objects.filter(pk=self.pk).update(user=user)
+            self.user = user
+
+        fields = []
+        if user.username != username:
+            if not User.objects.filter(username=username).exclude(pk=user.pk).exists():
+                user.username = username
+                fields.append("username")
+        if user.first_name != self.first_name:
+            user.first_name = self.first_name
+            fields.append("first_name")
+        if user.last_name != self.last_name:
+            user.last_name = self.last_name
+            fields.append("last_name")
+        if self.email and user.email != self.email:
+            user.email = self.email
+            fields.append("email")
+        if fields:
+            user.save(update_fields=fields)
+
     # -------------------------------------------------
     # AUTOMATIC AGE CALCULATION
     # -------------------------------------------------
@@ -284,11 +360,22 @@ class Student(models.Model):
                 self.calculate_semester()
             )
 
+        self.roll_number = self.get_roll_number() or self.student_id
+
         super().save(*args, **kwargs)
+        self._ensure_login_account()
 
     # -------------------------------------------------
     # STRING REPRESENTATION
     # -------------------------------------------------
+
+    @property
+    def get_attendance_percentage(self):
+        total = self.attendance_records.count()
+        if total > 0:
+            present = self.attendance_records.filter(status="PRESENT").count()
+            return round((present / total) * 100, 2)
+        return 0.0
 
     def __str__(self):
 

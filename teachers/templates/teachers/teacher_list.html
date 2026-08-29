@@ -1,151 +1,211 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}Teachers | Smart Campus{% endblock %}
+{% block title %}Teacher Directory | Smart Campus{% endblock %}
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-
+<!-- HEADER & ACTION -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <div>
-        <h2 class="mb-1">Teachers</h2>
+        <h2 class="fw-bold text-dark mb-1">Teacher Management</h2>
         <p class="text-muted mb-0">
-            Faculty and teaching staff
+            View, filter, and manage faculty member profiles and academic assignments.
         </p>
     </div>
-
+    {% if can_manage_teachers %}
+        <a href="{% url 'teachers:add_teacher' %}" class="primarybutton text-decoration-none">
+            <i class="bi bi-plus-lg"></i> Add Teacher
+        </a>
+    {% endif %}
 </div>
 
-
-<div class="card shadow-sm">
-
-    <div class="card-header bg-dark text-white">
-
-        <h5 class="mb-0">
-            Teacher Directory
-        </h5>
-
-    </div>
-
-
-    <div class="card-body">
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered table-hover align-middle">
-
-                <thead class="table-light">
-
-                    <tr>
-                        <th>Teacher ID</th>
-                        <th>Name</th>
-                        <th>Department</th>
-                        <th>Role</th>
-                        <th>Qualification</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-
-                </thead>
-
-
-                <tbody>
-
-                    {% for teacher in teachers %}
-
-                    <tr>
-
-                        <td>
-                            <strong>
-                                {{ teacher.teacher_id }}
-                            </strong>
-                        </td>
-
-                        <td>
-                            {{ teacher.first_name }}
-                            {{ teacher.last_name }}
-                        </td>
-
-                        <td>
-                            {{ teacher.department }}
-                        </td>
-
-                        <td>
-
-                            {% if teacher.role == "HOD" %}
-
-                                <span class="badge bg-warning text-dark">
-                                    HOD
-                                </span>
-
-                            {% else %}
-
-                                <span class="badge bg-primary">
-                                    Teacher
-                                </span>
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-                            {{ teacher.qualification|default:"—" }}
-                        </td>
-
-                        <td>
-
-                            {% if teacher.status == "ACTIVE" %}
-
-                                <span class="badge bg-success">
-                                    Active
-                                </span>
-
-                            {% elif teacher.status == "ON_LEAVE" %}
-
-                                <span class="badge bg-warning text-dark">
-                                    On Leave
-                                </span>
-
-                            {% else %}
-
-                                <span class="badge bg-secondary">
-                                    Left College
-                                </span>
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-
-                            <a
-                                href="{% url 'teachers:detail' teacher_id=teacher.teacher_id %}"
-                                class="btn btn-sm btn-primary"
-                            >
-                                View
-                            </a>
-
-                        </td>
-
-                    </tr>
-
-                    {% empty %}
-
-                    <tr>
-                        <td colspan="7" class="text-center">
-                            No teachers found.
-                        </td>
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
+<!-- STATS CARDS -->
+<div class="row g-3 mb-4">
+    <!-- Total Faculty -->
+    <div class="col-6 col-md-3">
+        <div class="dashboardcard d-flex align-items-center gap-3 py-3">
+            <div class="staticon blue">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.75rem;">Total Faculty</small>
+                <h4 class="mb-0 fw-bold text-dark">{{ total_teachers }}</h4>
+            </div>
         </div>
-
     </div>
+    <!-- Active Faculty -->
+    <div class="col-6 col-md-3">
+        <div class="dashboardcard d-flex align-items-center gap-3 py-3">
+            <div class="staticon green">
+                <i class="bi bi-person-check-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.75rem;">Active Teachers</small>
+                <h4 class="mb-0 fw-bold text-dark">{{ active_teachers }}</h4>
+            </div>
+        </div>
+    </div>
+    <!-- HODs -->
+    <div class="col-6 col-md-3">
+        <div class="dashboardcard d-flex align-items-center gap-3 py-3">
+            <div class="staticon yellow">
+                <i class="bi bi-award-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.75rem;">HODs</small>
+                <h4 class="mb-0 fw-bold text-dark">{{ hod_teachers }}</h4>
+            </div>
+        </div>
+    </div>
+    <!-- Departments -->
+    <div class="col-6 col-md-3">
+        <div class="dashboardcard d-flex align-items-center gap-3 py-3">
+            <div class="staticon red">
+                <i class="bi bi-building-fill"></i>
+            </div>
+            <div>
+                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.75rem;">Departments</small>
+                <h4 class="mb-0 fw-bold text-dark">{{ departments_count }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
 
+<!-- FILTERS SECTION -->
+<div class="profilecard mb-4">
+    <div class="card-body p-3">
+        <form method="GET" action="" class="row g-2 align-items-end">
+            <!-- Search -->
+            <div class="col-md-3 col-sm-6">
+                <label class="form-label mb-1 text-muted small fw-semibold">Search Faculty</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-end-0 text-muted">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input 
+                        type="text" 
+                        name="search" 
+                        value="{{ search_query }}" 
+                        class="form-control border-start-0 ps-0" 
+                        placeholder="Search Teacher..."
+                        style="font-size: 0.85rem;"
+                    >
+                </div>
+            </div>
+            <!-- Department -->
+            <div class="col-md-2 col-sm-6">
+                <label class="form-label mb-1 text-muted small fw-semibold">Department</label>
+                <select name="department" class="form-select form-select-sm" style="font-size: 0.85rem;">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                        <option value="{{ dept }}" {% if dept == dept_filter %}selected{% endif %}>{{ dept }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- Semester -->
+            <div class="col-md-2 col-sm-4">
+                <label class="form-label mb-1 text-muted small fw-semibold">Semester</label>
+                <select name="semester" class="form-select form-select-sm" style="font-size: 0.85rem;">
+                    <option value="">All Semesters</option>
+                    {% for sem in semesters %}
+                        <option value="{{ sem }}" {% if sem_filter == sem|stringformat:"i" %}selected{% endif %}>Semester {{ sem }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- Academic Year -->
+            <div class="col-md-2 col-sm-4">
+                <label class="form-label mb-1 text-muted small fw-semibold">Academic Year</label>
+                <select name="academic_year" class="form-select form-select-sm" style="font-size: 0.85rem;">
+                    <option value="">All Years</option>
+                    {% for yr in academic_years %}
+                        <option value="{{ yr }}" {% if yr == year_filter %}selected{% endif %}>{{ yr }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- Status -->
+            <div class="col-md-2 col-sm-4">
+                <label class="form-label mb-1 text-muted small fw-semibold">Status</label>
+                <select name="status" class="form-select form-select-sm" style="font-size: 0.85rem;">
+                    <option value="">All Statuses</option>
+                    {% for key, val in statuses %}
+                        <option value="{{ key }}" {% if key == status_filter %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- Filter Actions -->
+            <div class="col-md-1 col-sm-12 text-end">
+                <button type="submit" class="primarybutton btn-sm w-100 py-1 justify-content-center" style="font-size: 0.85rem; height: 31px;">
+                    Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- COMPACT TEACHERS TABLE -->
+<div class="profilecard">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table resulttable align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Teacher</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Courses</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for teacher in teachers %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-semibold text-dark">{{ teacher.first_name }} {{ teacher.last_name }}</span>
+                                {% if teacher.role == "HOD" %}
+                                    <span class="status hod ms-1 py-0 px-2" style="font-size: 0.7rem; border-radius: 4px; font-weight: 700;">HOD</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-dark">{{ teacher.department }}</span>
+                        </td>
+                        <td>
+                            <span class="semester" style="padding: 2px 6px; font-size: 0.8rem;">{{ teacher.semesters_display }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border fw-medium px-2 py-1" style="font-size: 0.8rem;">
+                                {{ teacher.courses_count }} Course{% if teacher.courses_count != 1 %}s{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            {% if teacher.status == "ACTIVE" %}
+                                <span class="status active py-1 px-2" style="font-size: 0.75rem;">Active</span>
+                            {% elif teacher.status == "ON_LEAVE" %}
+                                <span class="status onleave py-1 px-2" style="font-size: 0.75rem;">On Leave</span>
+                            {% else %}
+                                <span class="status left py-1 px-2" style="font-size: 0.75rem;">Left College</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <a href="{% url 'teachers:detail' teacher_id=teacher.teacher_id %}" class="btn btn-sm btn-outline-primary px-3 py-1" style="font-size: 0.8rem; font-weight: 500; border-radius: 6px;">
+                                View Profile
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <i class="bi bi-people text-muted d-block mb-2" style="font-size: 2rem;"></i>
+                            No faculty members found matching the active filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
 {% endblock %}

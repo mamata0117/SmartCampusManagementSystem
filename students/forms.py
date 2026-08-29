@@ -241,3 +241,9 @@ class StudentForm(forms.ModelForm):
             )
 
         return value
+
+    def clean_semester(self):
+        semester = self.cleaned_data.get("semester")
+        if semester is not None and (semester < 1 or semester > 8):
+            raise forms.ValidationError("Semester must contain a valid value from 1 to 8.")
+        return semester

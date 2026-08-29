@@ -1,0 +1,148 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Review Payment | Smart Campus{% endblock %}
+
+{% block content %}
+
+<!-- HEADER & ACTION -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Verify Student Payment Request</h2>
+        <p class="text-muted mb-0">Examine uploaded receipt copy, transaction identifiers, and approve or reject.</p>
+    </div>
+    <a href="{% url 'fees:admin_dashboard' %}" class="backbutton">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="row">
+    <!-- Payment Details -->
+    <div class="col-md-6 mb-4">
+        <div class="profilecard h-100">
+            <div class="card-header py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-card-text text-primary me-2"></i> Payment Details</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless align-middle mb-0" style="font-size: 0.92rem;">
+                    <tr class="border-bottom">
+                        <td class="text-muted ps-0 py-2" style="width: 40%;">Student Name</td>
+                        <td class="text-dark fw-bold py-2">{{ payment.student.first_name }} {{ payment.student.last_name }}</td>
+                    </tr>
+                    <tr class="border-bottom">
+                        <td class="text-muted ps-0 py-2">Student ID</td>
+                        <td class="text-dark font-monospace fw-semibold py-2">{{ payment.student.student_id }}</td>
+                    </tr>
+                    <tr class="border-bottom">
+                        <td class="text-muted ps-0 py-2">Department & Sem</td>
+                        <td class="text-dark py-2">{{ payment.student.department }} &bull; Semester {{ payment.semester }}</td>
+                    </tr>
+                    <tr class="border-bottom">
+                        <td class="text-muted ps-0 py-2">Payment Amount</td>
+                        <td class="text-primary fw-bold py-2" style="font-size: 1.1rem;">Rs. {{ payment.amount|floatformat:2 }}</td>
+                    </tr>
+                    <tr class="border-bottom">
+                        <td class="text-muted ps-0 py-2">Payment Method</td>
+                        <td class="text-dark fw-semibold py-2">{{ payment.get_payment_method_display }}</td>
+                    </tr>
+                    <tr class="border-bottom">
+                        <td class="text-muted ps-0 py-2">Transaction ID</td>
+                        <td class="py-2"><code class="text-dark fw-bold" style="font-size: 0.95rem;">{{ payment.transaction_id }}</code></td>
+                    </tr>
+                    <tr class="border-bottom">
+                        <td class="text-muted ps-0 py-2">Submitted On</td>
+                        <td class="text-dark py-2">{{ payment.payment_date|date:"F d, Y" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0 py-2">Remarks</td>
+                        <td class="text-dark py-2">{{ payment.remarks|default:"—" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Proof Attachment -->
+    <div class="col-md-6 mb-4">
+        <div class="profilecard h-100">
+            <div class="card-header py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-paperclip text-primary me-2"></i> Payment Proof Attachment</h5>
+            </div>
+            <div class="card-body">
+                {% if payment.payment_proof %}
+                    <div class="mb-3">
+                        <a href="{{ payment.payment_proof.url }}" target="_blank" class="secondarybutton text-decoration-none">
+                            <i class="bi bi-cloud-arrow-down-fill"></i> Download / View Attachment
+                        </a>
+                    </div>
+                    {% if payment.payment_proof.url|lower|slice:"-4:" == ".png" or payment.payment_proof.url|lower|slice:"-4:" == ".jpg" or payment.payment_proof.url|lower|slice:"-5:" == ".jpeg" or payment.payment_proof.url|lower|slice:"-4:" == ".gif" %}
+                        <div class="border rounded p-2 text-center bg-light">
+                            <img src="{{ payment.payment_proof.url }}" alt="Receipt copy upload" class="img-fluid" style="max-height: 350px; border-radius: 8px;">
+                        </div>
+                    {% else %}
+                        <div class="alert alert-secondary p-3 mt-2 text-center small">
+                            <i class="bi bi-file-earmark-richtext d-block mb-1" style="font-size: 1.5rem;"></i>
+                            PDF, Doc, or non-image format uploaded. Open attachment above to inspect.
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-warning py-3 text-center small">
+                        <i class="bi bi-exclamation-triangle d-block mb-1" style="font-size: 1.5rem;"></i>
+                        No files or receipt attachments uploaded for this transaction.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- REVIEW PANEL ACTION -->
+<div class="profilecard mb-4" style="max-width: 600px;">
+    <div class="card-header py-3">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-shield-check me-2 text-primary"></i> Verification Decision Panel</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" id="decisionForm">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="formlabel small fw-semibold text-muted mb-1">Rejection Reason (Required ONLY when rejecting)</label>
+                <textarea name="rejection_reason" id="rejectionReason" class="form-control" rows="3" placeholder="Explain the reason for rejecting this transaction..."></textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+                <!-- Approve -->
+                <button type="submit" name="action" value="approve" class="primarybutton border-0 px-4 py-2 bg-success">
+                    <i class="bi bi-check-circle"></i> Approve Payment
+                </button>
+                <!-- Reject -->
+                <button type="button" onclick="submitRejection()" class="dangerbutton border-0 px-4 py-2">
+                    <i class="bi bi-x-circle"></i> Reject Payment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function submitRejection() {
+    const reasonField = document.getElementById("rejectionReason");
+    const reasonValue = reasonField.value.trim();
+    
+    if (!reasonValue) {
+        alert("Please enter a rejection reason before rejecting the request.");
+        reasonField.focus();
+        return;
+    }
+    
+    // Add action field and submit form
+    const form = document.getElementById("decisionForm");
+    const hiddenAction = document.createElement("input");
+    hiddenAction.type = "hidden";
+    hiddenAction.name = "action";
+    hiddenAction.value = "reject";
+    form.appendChild(hiddenAction);
+    form.submit();
+}
+</script>
+
+{% endblock %}

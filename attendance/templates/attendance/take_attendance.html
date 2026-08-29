@@ -19,18 +19,18 @@ Take Attendance | Smart Campus
     </div>
 
     <a href="{% url 'teachers:dashboard' %}"
-       class="btn btn-secondary">
+       class="btn btn-secondary backbutton">
         ← Dashboard
     </a>
 
 </div>
 
 
-<div class="card shadow-sm mb-4">
+<div class="profilecard mb-4">
 
-    <div class="card-header bg-dark text-white">
+    <div class="card-header">
         <h5 class="mb-0">
-            Select Subject
+            Select Class & Subject
         </h5>
     </div>
 
@@ -38,75 +38,81 @@ Take Attendance | Smart Campus
 
         <form method="get">
 
-            <div class="row">
+            <div class="row g-3">
 
-                <div class="col-md-6">
-
+                <div class="col-md-3">
                     <label class="form-label">
-                        Subject
+                        Department
                     </label>
-
                     <select
-                        name="assignment"
+                        name="department"
+                        id="id_department"
                         class="form-select"
                         required
                     >
-
-                        <option value="">
-                            -- Select Subject --
-                        </option>
-
-                        {% for assignment in assignments %}
-
-                            <option
-                                value="{{ assignment.id }}"
-                                {% if selected_assignment.id == assignment.id %}
-                                    selected
-                                {% endif %}
-                            >
-
-                                Semester
-                                {{ assignment.subject.semester }}
-                                —
-                                {{ assignment.subject.subject_code }}
-                                —
-                                {{ assignment.subject.subject_name }}
-
-                            </option>
-
+                        <option value="">-- Select Department --</option>
+                        {% for code, name in departments %}
+                            <option value="{{ code }}" {% if selected_department == code %}selected{% endif %}>{{ name }}</option>
                         {% endfor %}
-
                     </select>
-
                 </div>
 
+                <div class="col-md-3">
+                    <label class="form-label">
+                        Semester
+                    </label>
+                    <select
+                        name="semester"
+                        id="id_semester"
+                        class="form-select"
+                        required
+                    >
+                        <option value="">-- Select Semester --</option>
+                        {% for sem in semesters %}
+                            <option value="{{ sem }}" {% if selected_semester == sem %}selected{% endif %}>Semester {{ sem }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-                <div class="col-md-4">
+                <div class="col-md-3">
+                    <label class="form-label">
+                        Subject
+                    </label>
+                    <select
+                        name="subject"
+                        id="id_subject"
+                        class="form-select"
+                        data-selected="{{ selected_subject_id|default:'' }}"
+                        required
+                    >
+                        <option value="">-- Select Subject --</option>
+                        {% for sub in subjects_list %}
+                            <option value="{{ sub.id }}" {% if selected_subject_id == sub.id %}selected{% endif %}>{{ sub.subject_code }} - {{ sub.subject_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
 
+                <div class="col-md-2">
                     <label class="form-label">
                         Date
                     </label>
-
                     <input
                         type="date"
                         name="date"
+                        id="id_date"
                         value="{{ selected_date }}"
                         class="form-control"
                         required
                     >
-
                 </div>
 
-
-                <div class="col-md-2 d-flex align-items-end">
-
+                <div class="col-md-1 d-flex align-items-end">
                     <button
                         type="submit"
                         class="btn btn-primary w-100"
                     >
                         Load
                     </button>
-
                 </div>
 
             </div>
@@ -120,32 +126,24 @@ Take Attendance | Smart Campus
 
 {% if selected_assignment %}
 
-<div class="card shadow-sm">
+<div class="resultcard">
 
-    <div class="card-header bg-dark text-white">
+    <div class="card-header">
 
-        <h5 class="mb-0">
-
-            {{ selected_assignment.subject.subject_code }}
-            —
-            {{ selected_assignment.subject.subject_name }}
-
+        <h5 class="mb-0 fw-bold">
+            {{ selected_assignment.subject.subject_code }} — {{ selected_assignment.subject.subject_name }}
         </h5>
 
-        <small>
-
-            Semester {{ selected_assignment.subject.semester }}
-            |
-            {{ selected_assignment.subject.department }}
-            |
-            {{ selected_date }}
-
-        </small>
+        <div class="mt-1">
+            <span class="semester">Semester {{ selected_assignment.subject.semester }}</span>
+            <span class="paymentmethod">{{ selected_assignment.subject.department }}</span>
+            <span class="paymentmethod">{{ selected_date }}</span>
+        </div>
 
     </div>
 
 
-    <div class="card-body">
+    <div class="card-body p-0">
 
         {% if students %}
 
@@ -155,8 +153,20 @@ Take Attendance | Smart Campus
 
             <input
                 type="hidden"
-                name="assignment"
-                value="{{ selected_assignment.id }}"
+                name="department"
+                value="{{ selected_department }}"
+            >
+
+            <input
+                type="hidden"
+                name="semester"
+                value="{{ selected_semester }}"
+            >
+
+            <input
+                type="hidden"
+                name="subject"
+                value="{{ selected_subject_id }}"
             >
 
             <input
@@ -168,9 +178,9 @@ Take Attendance | Smart Campus
 
             <div class="table-responsive">
 
-                <table class="table table-bordered table-hover align-middle">
+                <table class="table resulttable align-middle">
 
-                    <thead class="table-light">
+                    <thead>
 
                         <tr>
                             <th>#</th>
@@ -205,7 +215,7 @@ Take Attendance | Smart Campus
                             </td>
 
                             <td>
-                                <span class="badge bg-primary">
+                                <span class="semester">
                                     Semester {{ student.semester }}
                                 </span>
                             </td>
@@ -274,15 +284,13 @@ Take Attendance | Smart Campus
             </div>
 
 
-            <div class="d-flex justify-content-end mt-3">
-
+            <div class="p-4 d-flex justify-content-end border-top">
                 <button
                     type="submit"
-                    class="btn btn-success btn-lg"
+                    class="btn btn-success"
                 >
                     Save Attendance
                 </button>
-
             </div>
 
         </form>
@@ -302,5 +310,51 @@ Take Attendance | Smart Campus
 </div>
 
 {% endif %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const deptSelect = document.getElementById('id_department');
+        const semSelect = document.getElementById('id_semester');
+        const subjectSelect = document.getElementById('id_subject');
+
+        function loadSubjects() {
+            const dept = deptSelect.value;
+            const sem = semSelect.value;
+            const selectedSubjectId = subjectSelect.dataset.selected;
+
+            // Clear subject dropdown
+            subjectSelect.innerHTML = '<option value="">-- Select Subject --</option>';
+
+            if (!dept || !sem) return;
+
+            fetch(`/attendance/get-subjects/?department=${encodeURIComponent(dept)}&semester=${encodeURIComponent(sem)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.subjects) {
+                        data.subjects.forEach(sub => {
+                            const opt = document.createElement('option');
+                            opt.value = sub.id;
+                            opt.textContent = `${sub.subject_code} - ${sub.subject_name}`;
+                            if (sub.id.toString() === selectedSubjectId) {
+                                opt.selected = true;
+                            }
+                            subjectSelect.appendChild(opt);
+                        });
+                    }
+                })
+                .catch(err => console.error("Error loading subjects:", err));
+        }
+
+        if (deptSelect && semSelect && subjectSelect) {
+            deptSelect.addEventListener('change', loadSubjects);
+            semSelect.addEventListener('change', loadSubjects);
+            
+            // Initial load if department and semester are already pre-selected
+            if (deptSelect.value && semSelect.value && !subjectSelect.value) {
+                loadSubjects();
+            }
+        }
+    });
+</script>
 
 {% endblock %}

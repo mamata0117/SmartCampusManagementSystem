@@ -20,4 +20,34 @@ urlpatterns = [
         name="make_payment"
     ),
 
+    path(
+        "dashboard/",
+        views.admin_fee_dashboard,
+        name="admin_dashboard"
+    ),
+
+    path(
+        "payment/<int:payment_id>/review/",
+        views.review_payment,
+        name="review_payment"
+    ),
+
+    path(
+        "structures/add/",
+        views.fee_structure_create,
+        name="fee_structure_add"
+    ),
+
+    path(
+        "structures/<int:pk>/edit/",
+        views.fee_structure_edit,
+        name="fee_structure_edit"
+    ),
+
+    path(
+        "structures/<int:pk>/toggle/",
+        views.fee_structure_toggle_active,
+        name="fee_structure_toggle"
+    ),
+
 ]

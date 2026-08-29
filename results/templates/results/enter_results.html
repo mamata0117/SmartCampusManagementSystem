@@ -1,0 +1,320 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Enter Results | {{ subject.subject_code }}{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMBS -->
+<div class="mb-4">
+    <a href="{% url 'results:manage_results' %}" class="backbutton text-decoration-none">
+        <i class="bi bi-arrow-left"></i> Back to Results Dashboard
+    </a>
+</div>
+
+<!-- SUBJECT DETAILS BANNER -->
+<div class="student-card p-4 mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h3 class="fw-bold text-dark mb-1">{{ subject.subject_name }}</h3>
+            <p class="text-muted mb-0">
+                Subject Code: <strong class="text-primary">{{ subject.subject_code }}</strong> &bull; 
+                Credits: <strong class="text-secondary">{{ subject.credit_hours }}</strong> &bull; 
+                Program: <strong class="text-success">{{ subject.department }} (Semester {{ subject.semester }})</strong>
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            {% if teacher %}
+                <span class="badge bg-secondary p-2"><i class="bi bi-person-badge"></i> Assigned Teacher: {{ teacher.first_name }} {{ teacher.last_name }}</span>
+            {% else %}
+                <span class="badge bg-danger p-2"><i class="bi bi-shield-check"></i> Superuser Entry Mode</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- GRADE SHEET BULK ENTRY -->
+<div class="resultcard">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h6 class="mb-0 fw-bold"><i class="bi bi-table text-primary me-2"></i> Purbanchal University (PU) Grade Sheet</h6>
+            <p class="text-muted mb-0 small">Enter scores out of 50 in steps of 0.5 only (40.0 or 40.5, not 40.12). Final score, grade, grade point, and status are calculated automatically.</p>
+        </div>
+        <div>
+            <input type="text" id="studentSearch" class="form-control form-control-sm" placeholder="🔍 Search student..." style="max-width: 250px;">
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        <form method="post" id="resultsForm">
+            {% csrf_token %}
+            {{ formset.management_form }}
+
+            <div class="table-responsive">
+                <table class="table resulttable align-middle mb-0" id="marksTable" style="font-size: 0.88rem;">
+                    <thead>
+                        <tr>
+                            <th class="ps-4" style="width: 12%;">Student ID</th>
+                            <th style="width: 20%;">Student Name</th>
+                            <th class="text-center" style="width: 13%;">Internal Marks (50)</th>
+                            <th class="text-center" style="width: 13%;">External Marks (50)</th>
+                            <th class="text-center" style="width: 8%;">Attempt No</th>
+                            <th class="text-center" style="width: 12%;">Status Override</th>
+                            <th class="text-center" style="width: 8%;">Final Score</th>
+                            <th class="text-center" style="width: 8%;">Auto Grade</th>
+                            <th class="text-center" style="width: 8%;">Auto GP</th>
+                            <th class="pe-4 text-center" style="width: 10%;">Result Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if formset.forms %}
+                            {% for form in formset.forms %}
+                                <tr class="student-row">
+                                    <!-- Hidden ID -->
+                                    {{ form.id }}
+
+                                    <td class="ps-4 font-monospace fw-semibold student-id">
+                                        {{ form.instance.student.student_id }}
+                                    </td>
+                                    <td class="student-name text-dark fw-medium">
+                                        {{ form.instance.student.first_name }} {{ form.instance.student.last_name }}
+                                    </td>
+                                    
+                                    <!-- Internal Marks -->
+                                    <td class="text-center">
+                                        <div class="input-group input-group-sm mx-auto" style="max-width: 110px;">
+                                            {{ form.internal_marks }}
+                                        </div>
+                                        {% if form.internal_marks.errors %}
+                                            <div class="text-danger small mt-1">{{ form.internal_marks.errors }}</div>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- External Marks -->
+                                    <td class="text-center">
+                                        <div class="input-group input-group-sm mx-auto" style="max-width: 110px;">
+                                            {{ form.external_marks }}
+                                        </div>
+                                        {% if form.external_marks.errors %}
+                                            <div class="text-danger small mt-1">{{ form.external_marks.errors }}</div>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Attempt Number -->
+                                    <td class="text-center">
+                                        <div class="input-group input-group-sm mx-auto" style="max-width: 80px;">
+                                            {{ form.attempt_number }}
+                                        </div>
+                                        {% if form.attempt_number.errors %}
+                                            <div class="text-danger small mt-1">{{ form.attempt_number.errors }}</div>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Status Override -->
+                                    <td class="text-center">
+                                        <div class="mx-auto" style="max-width: 120px;">
+                                            {{ form.status }}
+                                        </div>
+                                        {% if form.status.errors %}
+                                            <div class="text-danger small mt-1">{{ form.status.errors }}</div>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Final score (System Calculated) -->
+                                    <td class="text-center fw-bold text-dark font-monospace">
+                                        <span class="final-score-val">{{ form.instance.obtained_marks|floatformat:2 }}</span>
+                                    </td>
+
+                                    <!-- Auto Grade (System Calculated) -->
+                                    <td class="text-center">
+                                        <span class="auto-grade-val badge {% if form.instance.grade == 'F' %}bg-danger{% elif form.instance.grade %}bg-success{% else %}bg-secondary{% endif %} px-2 py-1">
+                                            {{ form.instance.grade|default:"—" }}
+                                        </span>
+                                    </td>
+
+                                    <!-- Auto GP (System Calculated) -->
+                                    <td class="text-center fw-bold text-dark font-monospace">
+                                        <span class="auto-gp-val">{{ form.instance.grade_point|floatformat:2 }}</span>
+                                    </td>
+
+                                    <!-- Result Status (System Calculated) -->
+                                    <td class="pe-4 text-center">
+                                        <span class="auto-status-val status {% if form.instance.status == 'PASS' %}active{% else %}left{% endif %} py-0 px-2" style="font-size: 0.72rem;">
+                                            {{ form.instance.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="10" class="text-center p-5 text-muted">
+                                    <i class="bi bi-people fs-2 d-block mb-3"></i>
+                                    No active students matching this subject's department and semester.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if formset.forms %}
+                <!-- FORM ACTIONS -->
+                <div class="card-footer bg-light p-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span class="text-muted small">
+                        <i class="bi bi-info-circle"></i> Save as <strong>Draft</strong>, or <strong>Submit for Review</strong> to notify the Supervisor.
+                    </span>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'results:manage_results' %}" class="secondarybutton text-decoration-none">Cancel</a>
+                        <button type="submit" name="action" value="save_draft" class="btn btn-outline-secondary py-2 px-3" style="border-radius: 8px; font-weight: 500;">
+                            <i class="bi bi-save2"></i> Save Draft
+                        </button>
+                        <button type="submit" name="action" value="submit_review" class="primarybutton py-2 px-3 border-0">
+                            <i class="bi bi-cloud-upload"></i> Submit for Review
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- CLIENT SIDE SEARCH & CALCULATION SCRIPT -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // 1. Search Filter
+        const searchInput = document.getElementById("studentSearch");
+        const tableRows = document.querySelectorAll("#marksTable tbody .student-row");
+
+        if (searchInput) {
+            searchInput.addEventListener("keyup", function () {
+                const query = searchInput.value.toLowerCase().trim();
+                tableRows.forEach(row => {
+                    const studentId = row.querySelector(".student-id").textContent.toLowerCase();
+                    const studentName = row.querySelector(".student-name").textContent.toLowerCase();
+                    if (studentId.includes(query) || studentName.includes(query)) {
+                        row.style.display = "";
+                    } else {
+                        row.style.display = "none";
+                    }
+                });
+            });
+        }
+
+        // 2. Real-Time Auto-Calculations
+        tableRows.forEach(row => {
+            const internalInput = row.querySelector("input[name$='-internal_marks']");
+            const externalInput = row.querySelector("input[name$='-external_marks']");
+            const statusSelect = row.querySelector("select[name$='-status']");
+            
+            const finalScoreVal = row.querySelector(".final-score-val");
+            const autoGradeVal = row.querySelector(".auto-grade-val");
+            const autoGpVal = row.querySelector(".auto-gp-val");
+            const autoStatusVal = row.querySelector(".auto-status-val");
+            
+            function recalculateRow() {
+                const internal = parseFloat(internalInput.value) || 0;
+                const external = parseFloat(externalInput.value) || 0;
+                const isHalfStep = (n) => Math.abs((n * 2) - Math.round(n * 2)) < 1e-8;
+                
+                let hasError = false;
+                if (internal < 0 || internal > 50 || !isHalfStep(internal)) {
+                    internalInput.classList.add("is-invalid");
+                    hasError = true;
+                } else {
+                    internalInput.classList.remove("is-invalid");
+                }
+                
+                if (external < 0 || external > 50 || !isHalfStep(external)) {
+                    externalInput.classList.add("is-invalid");
+                    hasError = true;
+                } else {
+                    externalInput.classList.remove("is-invalid");
+                }
+                
+                if (hasError) {
+                    finalScoreVal.textContent = "Error";
+                    autoGradeVal.textContent = "—";
+                    autoGpVal.textContent = "0.00";
+                    return;
+                }
+                
+                const finalScore = internal + external;
+                finalScoreVal.textContent = finalScore.toFixed(2);
+                
+                let grade = "F";
+                let gp = 0.00;
+                let status = "PASS";
+                
+                // Purbanchal University pass thresholds: 40% (20.0) of 50 on internal & external
+                if (internal < 20.0) {
+                    status = "NOT_QUALIFIED";
+                    grade = "F";
+                    gp = 0.00;
+                } else if (external < 20.0) {
+                    status = "FAIL";
+                    grade = "F";
+                    gp = 0.00;
+                } else if (finalScore < 40) {
+                    status = "FAIL";
+                    grade = "F";
+                    gp = 0.00;
+                } else {
+                    status = "PASS";
+                    if (finalScore >= 90) { grade = "A+"; gp = 4.00; }
+                    else if (finalScore >= 80) { grade = "A"; gp = 3.75; }
+                    else if (finalScore >= 70) { grade = "B+"; gp = 3.50; }
+                    else if (finalScore >= 60) { grade = "B"; gp = 3.00; }
+                    else if (finalScore >= 50) { grade = "C"; gp = 2.50; }
+                    else if (finalScore >= 40) { grade = "D"; gp = 1.75; }
+                }
+                
+                if (statusSelect && (statusSelect.value === "ABSENT" || statusSelect.value === "WITHHELD")) {
+                    status = statusSelect.value;
+                    grade = "F";
+                    gp = 0.00;
+                    finalScoreVal.textContent = "0.00";
+                }
+                
+                autoGradeVal.textContent = grade;
+                if (grade === "F") {
+                    autoGradeVal.className = "auto-grade-val badge bg-danger px-2 py-1";
+                } else {
+                    autoGradeVal.className = "auto-grade-val badge bg-success px-2 py-1";
+                }
+                
+                autoGpVal.textContent = gp.toFixed(2);
+                autoStatusVal.textContent = status;
+                if (status === "PASS") {
+                    autoStatusVal.className = "auto-status-val status active py-0 px-2";
+                    autoStatusVal.style.backgroundColor = "";
+                    autoStatusVal.style.color = "";
+                } else if (status === "NOT_QUALIFIED") {
+                    autoStatusVal.className = "auto-status-val status py-0 px-2";
+                    autoStatusVal.style.backgroundColor = "#fee2e2";
+                    autoStatusVal.style.color = "#b91c1c";
+                } else {
+                    autoStatusVal.className = "auto-status-val status left py-0 px-2";
+                    autoStatusVal.style.backgroundColor = "";
+                    autoStatusVal.style.color = "";
+                }
+            }
+            
+            if (internalInput) internalInput.addEventListener("input", recalculateRow);
+            if (externalInput) externalInput.addEventListener("input", recalculateRow);
+            if (statusSelect) statusSelect.addEventListener("change", recalculateRow);
+        });
+
+        // 3. Form submit validation block
+        const formEl = document.getElementById("resultsForm");
+        if (formEl) {
+            formEl.addEventListener("submit", function(e) {
+                const invalids = formEl.querySelectorAll(".is-invalid");
+                if (invalids.length > 0) {
+                    e.preventDefault();
+                    alert("Please correct all validation errors before submitting. Marks must be between 0 and 50.");
+                }
+            });
+        }
+    });
+</script>
+
+{% endblock %}

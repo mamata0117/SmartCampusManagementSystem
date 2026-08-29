@@ -1,0 +1,756 @@
+/* ==========================================================================
+   SMARTCAMPUS GLOBAL DESIGN SYSTEM (style.css)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --font-sans: 'Inter', sans-serif;
+
+    /* Visually Calm Academic Color Theme */
+    --bg-page: #f8f9fa;
+    --bg-card: #ffffff;
+    --bg-sidebar: #ffffff;
+    --bg-sidebar-active: #f1f5f9;
+    
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+    --color-primary-light: #eff6ff;
+    
+    --color-text-main: #1e293b;
+    --color-text-muted: #64748b;
+    --color-border: #e2e8f0;
+
+    /* Semantic Accent Colors */
+    --color-success: #10b981;
+    --color-success-bg: #ecfdf5;
+    --color-success-text: #065f46;
+
+    --color-danger: #ef4444;
+    --color-danger-bg: #fef2f2;
+    --color-danger-text: #991b1b;
+
+    --color-warning: #f59e0b;
+    --color-warning-bg: #fffbeb;
+    --color-warning-text: #92400e;
+
+    --sidebar-width: 250px;
+    --navbar-height: 65px;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--color-text-main);
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+/* ==========================================================================
+   LAYOUT GRID & NAVIGATION
+   ========================================================================== */
+.appcontainer {
+    display: flex;
+    min-height: 100vh;
+    width: 100vw;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebarheader {
+    height: var(--navbar-height);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.brandname {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--color-text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.brandname i {
+    color: var(--color-primary);
+}
+
+.sidebarnav {
+    flex-grow: 1;
+    padding: 20px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebarlink {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    color: var(--color-text-muted);
+    font-weight: 500;
+    font-size: 0.95rem;
+    text-decoration: none !important;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+}
+
+.sidebarlink:hover {
+    background-color: var(--bg-sidebar-active);
+    color: var(--color-text-main);
+}
+
+.sidebarlink.active {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.sidebarlink i {
+    font-size: 1.1rem;
+}
+
+.sidebarfooter {
+    padding: 16px 12px;
+    border-top: 1px solid var(--color-border);
+}
+
+.logoutform {
+    margin: 0;
+}
+
+.logoutbutton {
+    width: 100%;
+    background: none;
+    border: 1px solid var(--color-border);
+    padding: 10px;
+    border-radius: 8px;
+    color: var(--color-danger);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.logoutbutton:hover {
+    background-color: var(--color-danger-bg);
+    border-color: transparent;
+}
+
+.mainarea {
+    margin-left: var(--sidebar-width);
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.topnavbar {
+    height: var(--navbar-height);
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 999;
+}
+
+.menu-toggle {
+    display: none;
+    background: none;
+    border: 1px solid var(--color-border);
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1.15rem;
+}
+
+.navbarbrand {
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.userprofile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.username {
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--color-text-main);
+}
+
+.contentwrapper {
+    padding: 24px;
+    flex-grow: 1;
+}
+
+/* ==========================================================================
+   PAGE HEADERS & BUTTONS
+   ========================================================================== */
+.pageheader {
+    margin-bottom: 24px;
+}
+
+.pageheader h2 {
+    font-weight: 700;
+    color: var(--color-text-main);
+    font-size: 1.6rem;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.primarybutton {
+    background-color: var(--color-primary);
+    color: #ffffff !important;
+    font-weight: 600;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease;
+    cursor: pointer;
+}
+
+.primarybutton:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.secondarybutton {
+    background-color: #ffffff;
+    color: var(--color-text-main) !important;
+    font-weight: 500;
+    border: 1px solid var(--color-border);
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease;
+    cursor: pointer;
+}
+
+.secondarybutton:hover {
+    background-color: var(--bg-sidebar-active);
+}
+
+.dangerbutton {
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger-text) !important;
+    font-weight: 600;
+    border: 1px solid transparent;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease;
+    cursor: pointer;
+}
+
+.dangerbutton:hover {
+    background-color: #fca5a5;
+}
+
+.actionbutton {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    text-decoration: none !important;
+}
+
+.backbutton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text-muted) !important;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-decoration: none !important;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    background-color: #ffffff;
+    transition: all 0.15s ease;
+}
+
+.backbutton:hover {
+    background-color: var(--bg-sidebar-active);
+    color: var(--color-text-main) !important;
+}
+
+/* ==========================================================================
+   CARDS & DASHBOARDS
+   ========================================================================== */
+.profilecard, .resultcard, .studentcard, .eventcard, .teachercard, .coursecard, .classcard {
+    background-color: var(--bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.profilecard .card-header, .resultcard .card-header, .studentcard .card-header, .eventcard .card-header, .teachercard .card-header, .coursecard .card-header {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid var(--color-border);
+    padding: 16px 20px;
+    color: var(--color-text-main) !important;
+    font-weight: 600;
+}
+
+.profilecard .card-body, .resultcard .card-body, .studentcard .card-body, .eventcard .card-body, .teachercard .card-body, .coursecard .card-body {
+    padding: 20px;
+}
+
+.dashboardcard {
+    background-color: var(--bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    height: 100%;
+}
+
+.staticon {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+.staticon.blue { background-color: var(--color-primary-light); color: var(--color-primary); }
+.staticon.green { background-color: var(--color-success-bg); color: var(--color-success); }
+.staticon.yellow { background-color: var(--color-warning-bg); color: var(--color-warning); }
+.staticon.red { background-color: var(--color-danger-bg); color: var(--color-danger); }
+
+/* Quick Link Card grids */
+.quickcard {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none !important;
+    color: inherit;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background-color: #ffffff;
+    padding: 16px;
+    transition: all 0.15s ease;
+}
+
+.quickcard:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-light);
+}
+
+.quickicon {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    background-color: var(--bg-sidebar-active);
+    color: var(--color-text-muted);
+}
+
+.quickcard:hover .quickicon {
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   TABLES & RESPONSIVE DATA
+   ========================================================================== */
+.resulttable, .attendancetable {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.resulttable th, .attendancetable th {
+    background-color: var(--bg-page);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.resulttable td, .attendancetable td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.9rem;
+}
+
+.resulttable tbody tr:hover, .attendancetable tbody tr:hover {
+    background-color: var(--bg-sidebar-active);
+}
+
+/* ==========================================================================
+   SEMANTIC IDENTIFIERS & BADGES
+   ========================================================================== */
+.studentid, .teacherid {
+    background-color: #f1f5f9;
+    color: #475569;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+    border: 1px solid #cbd5e1;
+}
+
+.rollno {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.department {
+    font-weight: 600;
+    color: var(--color-text-main);
+}
+
+.semester {
+    background-color: #f3f4f6;
+    color: #374151;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.gpa {
+    background-color: var(--color-primary);
+    color: #ffffff;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.status {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    display: inline-block;
+}
+
+.status.active, .status.pass, .status.published, .status.present, .status.paid {
+    background-color: var(--color-success-bg);
+    color: var(--color-success-text);
+}
+
+.status.left, .status.fail, .status.draft, .status.absent, .status.unpaid {
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger-text);
+}
+
+.status.onleave, .status.hod, .status.partial {
+    background-color: var(--color-warning-bg);
+    color: var(--color-warning-text);
+}
+
+.status.graduated, .status.teacher {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+}
+
+.grade {
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+.grade.pass {
+    background-color: var(--color-success-bg);
+    color: var(--color-success-text);
+}
+
+.grade.fail {
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger-text);
+}
+
+/* ==========================================================================
+   FORMS & GROUPS
+   ========================================================================== */
+.formgroup {
+    margin-bottom: 16px;
+}
+
+.formlabel {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--color-text-main);
+}
+
+.forminput, .formselect, .formtextarea,
+input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="date"], select, textarea {
+    width: 100%;
+    padding: 8px 12px;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease;
+}
+
+.forminput:focus, .formselect:focus, .formtextarea:focus,
+input[type="text"]:focus, input[type="password"]:focus, input[type="email"]:focus, input[type="number"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.formerror {
+    color: var(--color-danger-text);
+    font-size: 0.8rem;
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+/* ==========================================================================
+   EVENTS & AI MODULE PLACEHOLDERS
+   ========================================================================== */
+.eventcard {
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    background-color: #ffffff;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.eventdate {
+    font-size: 0.75rem;
+    color: var(--color-primary);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.eventtime, .eventlocation {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+}
+
+.eventdesc {
+    font-size: 0.85rem;
+    color: var(--color-text-main);
+    margin: 8px 0;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN SYSTEM
+   ========================================================================== */
+@media (max-width: 992px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    
+    .sidebar.active {
+        transform: translateX(0);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .mainarea {
+        margin-left: 0;
+    }
+    
+    .menu-toggle {
+        display: block;
+    }
+    
+    .topnavbar {
+        padding: 0 16px;
+    }
+    
+    .contentwrapper {
+        padding: 16px;
+    }
+}
+
+/* ==========================================================================
+   STUDENT PORTAL SPECIFIC CLASSES
+   ========================================================================== */
+.student-sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.student-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    color: var(--color-text-muted);
+    font-weight: 500;
+    font-size: 0.95rem;
+    text-decoration: none !important;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+}
+
+.student-sidebar-link:hover {
+    background-color: var(--bg-sidebar-active);
+    color: var(--color-text-main);
+}
+
+.student-sidebar-link.active {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.student-header {
+    height: var(--navbar-height);
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 999;
+}
+
+.student-dashboard {
+    padding: 24px;
+}
+
+.student-welcome {
+    font-weight: 700;
+    color: var(--color-text-main);
+    font-size: 1.6rem;
+    margin: 0;
+}
+
+.student-overview {
+    margin-bottom: 24px;
+}
+
+.student-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    margin-bottom: 20px;
+}
+
+.student-card .card-header {
+    background-color: transparent !important;
+    border-bottom: 1px solid var(--color-border);
+    padding: 12px 0;
+    font-weight: 600;
+    color: var(--color-text-main);
+}
+
+.student-card .card-body {
+    padding: 16px 0 0 0;
+}
+
+.student-schedule {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.student-course {
+    margin-bottom: 16px;
+}
+
+.student-attendance {
+    margin-bottom: 20px;
+}
+
+.student-event {
+    border-left: 4px solid var(--color-primary);
+    padding: 12px 16px;
+    background-color: var(--bg-page);
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 12px;
+}
+
+.student-profile {
+    margin-bottom: 24px;
+}
+
+.student-result {
+    margin-bottom: 24px;
+}
+
+.student-footer {
+    padding: 20px 0;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    text-align: center;
+}

@@ -1,0 +1,76 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Confirm Publication | {{ subject.subject_code }}{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="profilecard p-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-globe text-success fs-1"></i>
+                <h3 class="fw-bold mt-2">Publish Result Confirmation</h3>
+                <p class="text-muted small">Please review the subject-wise statistical summary before making grades public to student portals.</p>
+            </div>
+
+            <div class="border rounded p-3 bg-light mb-4">
+                <table class="table table-borderless align-middle mb-0" style="font-size: 0.95rem;">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted py-2" style="width: 40%;">Program:</td>
+                            <td class="fw-bold text-dark py-2">{{ subject.department }} Engineering</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted py-2">Semester:</td>
+                            <td class="fw-bold text-dark py-2">Semester {{ subject.semester }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted py-2">Academic Year:</td>
+                            <td class="fw-bold text-dark py-2">2026</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted py-2">Course Name:</td>
+                            <td class="fw-bold text-primary py-2">{{ subject.subject_name }} ({{ subject.subject_code }})</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted py-2">Credits:</td>
+                            <td class="fw-bold text-dark py-2">{{ subject.credit_hours }} Credits</td>
+                        </tr>
+                        <tr class="border-top">
+                            <td class="text-muted py-2">Total Students:</td>
+                            <td class="fw-bold text-dark py-2">{{ total_students }} Students</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted py-2">Passed Students:</td>
+                            <td class="fw-bold text-success py-2">{{ passed_count }} Passed</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted py-2">Failed/NQ Students:</td>
+                            <td class="fw-bold text-danger py-2">{{ failed_count }} Failed</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted py-2">Average Score:</td>
+                            <td class="fw-bold text-dark py-2">{{ avg_score }} / 100</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted py-2">SGPA Impact:</td>
+                            <td class="text-muted py-2" style="font-style: italic;">Calculated automatically</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <form method="POST" action="{% url 'results:admin_publish_subject_results' subject_id=subject.id %}">
+                {% csrf_token %}
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'results:admin_review_subject_results' subject_id=subject.id %}" class="secondarybutton text-decoration-none py-2">Cancel</a>
+                    <button type="submit" class="primarybutton bg-success border-0 py-2 px-4">
+                        Confirm Publish
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
