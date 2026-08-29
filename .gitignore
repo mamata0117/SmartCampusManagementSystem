@@ -20,6 +20,7 @@ staticfiles/
 
 # Credentials export
 Login_Details.pdf
+*.dump
 
 # OS / editor
 .DS_Store

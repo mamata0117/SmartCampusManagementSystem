@@ -260,3 +260,14 @@ class RailwaySecretKeyTest(SimpleTestCase):
         self.assertTrue(first.startswith("railway-"))
         self.assertEqual(first, second)
         self.assertNotEqual(first, resolve_secret_key({"RAILWAY_PROJECT_ID": "other"}.get))
+
+
+class StaticAssetsTest(SimpleTestCase):
+
+    def test_static_url_is_root_relative(self):
+        from django.conf import settings
+        self.assertEqual(settings.STATIC_URL, "/static/")
+
+    def test_login_page_links_custom_stylesheet(self):
+        response = self.client.get("/login/")
+        self.assertContains(response, 'href="/static/css/style.css"')
