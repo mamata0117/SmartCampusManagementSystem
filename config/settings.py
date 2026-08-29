@@ -5,9 +5,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 import os
 
-from django.core.exceptions import ImproperlyConfigured
-
 from config.db import database_config
+from config.secrets import resolve_secret_key
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -21,12 +20,7 @@ def _csv(name, default=""):
 _default_debug = "False" if os.getenv("RAILWAY_ENVIRONMENT") else "True"
 DEBUG = os.getenv("DEBUG", _default_debug).lower() in ("true", "1", "yes")
 
-SECRET_KEY = os.getenv("SECRET_KEY")
-if not SECRET_KEY:
-    if DEBUG:
-        SECRET_KEY = "django-insecure-=7q0*xf20o52(ov41nzj(h_edq7@ee(uu1u&_47d&34k*kiwhp"
-    else:
-        raise ImproperlyConfigured("SECRET_KEY must be set when DEBUG is False.")
+SECRET_KEY = resolve_secret_key(os.getenv)
 
 ALLOWED_HOSTS = _csv("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver")
 RAILWAY_PUBLIC_DOMAIN = os.getenv("RAILWAY_PUBLIC_DOMAIN", "")
@@ -42,6 +36,11 @@ if RAILWAY_PUBLIC_DOMAIN:
 if os.getenv("RAILWAY_ENVIRONMENT"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     USE_X_FORWARDED_HOST = True
+    ALLOWED_HOSTS.extend([".up.railway.app", ".railway.app"])
+    CSRF_TRUSTED_ORIGINS.extend([
+        "https://*.up.railway.app",
+        "https://*.railway.app",
+    ])
 
 INSTALLED_APPS = [
     "django.contrib.admin",

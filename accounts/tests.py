@@ -243,3 +243,20 @@ class RailwayDatabaseConfigTest(SimpleTestCase):
         self.assertEqual(config["NAME"], "smartcampus")
         self.assertEqual(config["HOST"], "localhost")
         self.assertNotIn("OPTIONS", config)
+
+
+class RailwaySecretKeyTest(SimpleTestCase):
+
+    def test_explicit_secret_key_wins(self):
+        from config.secrets import resolve_secret_key
+        env = {"SECRET_KEY": "from-dashboard"}.get
+        self.assertEqual(resolve_secret_key(env), "from-dashboard")
+
+    def test_railway_project_id_derives_stable_key(self):
+        from config.secrets import resolve_secret_key
+        env = {"RAILWAY_PROJECT_ID": "proj-123"}.get
+        first = resolve_secret_key(env)
+        second = resolve_secret_key(env)
+        self.assertTrue(first.startswith("railway-"))
+        self.assertEqual(first, second)
+        self.assertNotEqual(first, resolve_secret_key({"RAILWAY_PROJECT_ID": "other"}.get))
