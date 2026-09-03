@@ -3,10 +3,6 @@ from django.contrib import admin
 from .models import Teacher, Subject, TeacherAssignment
 
 
-# =================================================
-# TEACHER ADMIN
-# =================================================
-
 @admin.register(Teacher)
 class TeacherAdmin(admin.ModelAdmin):
 
@@ -16,25 +12,14 @@ class TeacherAdmin(admin.ModelAdmin):
         "last_name",
         "department",
         "role",
-        "qualification",
         "phone",
-        "date_of_birth",
-        "age",
-        "joining_date",
-        "blood_group",
-        "salary",
-        "salary_type",
         "status",
     )
-
     list_filter = (
         "department",
         "role",
         "status",
-        "salary_type",
-        "blood_group",
     )
-
     search_fields = (
         "teacher_id",
         "first_name",
@@ -42,24 +27,49 @@ class TeacherAdmin(admin.ModelAdmin):
         "email",
         "phone",
     )
-
-    @admin.display(
-        description="Age",
-        ordering="date_of_birth"
+    autocomplete_fields = ("user",)
+    list_per_page = 50
+    fieldsets = (
+        (
+            "Identity",
+            {
+                "fields": (
+                    "teacher_id",
+                    "user",
+                    "first_name",
+                    "last_name",
+                    "email",
+                    "phone",
+                    "date_of_birth",
+                    "blood_group",
+                )
+            },
+        ),
+        (
+            "Academic",
+            {
+                "fields": (
+                    "department",
+                    "role",
+                    "qualification",
+                    "specialization",
+                    "joining_date",
+                    "status",
+                    "address",
+                )
+            },
+        ),
+        (
+            "Salary",
+            {
+                "fields": (
+                    "salary",
+                    "salary_type",
+                )
+            },
+        ),
     )
-    def age(self, obj):
 
-        age = obj.calculate_age()
-
-        if age is not None:
-            return f"{age} years"
-
-        return "—"
-
-
-# =================================================
-# SUBJECT ADMIN
-# =================================================
 
 @admin.register(Subject)
 class SubjectAdmin(admin.ModelAdmin):
@@ -71,21 +81,16 @@ class SubjectAdmin(admin.ModelAdmin):
         "semester",
         "credit_hours",
     )
-
     list_filter = (
         "department",
         "semester",
     )
-
     search_fields = (
         "subject_code",
         "subject_name",
     )
+    list_per_page = 50
 
-
-# =================================================
-# TEACHER ASSIGNMENT ADMIN
-# =================================================
 
 @admin.register(TeacherAssignment)
 class TeacherAssignmentAdmin(admin.ModelAdmin):
@@ -95,13 +100,11 @@ class TeacherAssignmentAdmin(admin.ModelAdmin):
         "subject",
         "academic_year",
     )
-
     list_filter = (
         "academic_year",
         "subject__department",
         "subject__semester",
     )
-
     search_fields = (
         "teacher__teacher_id",
         "teacher__first_name",
@@ -109,3 +112,8 @@ class TeacherAssignmentAdmin(admin.ModelAdmin):
         "subject__subject_code",
         "subject__subject_name",
     )
+    autocomplete_fields = (
+        "teacher",
+        "subject",
+    )
+    list_per_page = 50

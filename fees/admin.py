@@ -58,6 +58,10 @@ class PaymentAdmin(admin.ModelAdmin):
         "transaction_id",
     )
 
+    autocomplete_fields = ("student",)
+    date_hierarchy = "payment_date"
+    list_per_page = 50
+    readonly_fields = ("payment_date",)
     ordering = (
         "-payment_date",
     )

@@ -2,4 +2,5 @@ from django.apps import AppConfig
 
 
 class TeachersConfig(AppConfig):
-    name = 'teachers'
+    name = "teachers"
+    verbose_name = "Teachers"

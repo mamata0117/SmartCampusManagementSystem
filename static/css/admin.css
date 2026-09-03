@@ -1,0 +1,155 @@
+/* Smart Campus overlay on Django admin. Tokens match static/css/style.css. */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+html[data-theme="light"],
+:root {
+    --primary: #0d2344;
+    --secondary: #08172e;
+    --accent: #c5a059;
+    --primary-fg: #ffffff;
+
+    --body-fg: #102038;
+    --body-bg: #f4f6f9;
+    --body-quiet-color: #64748b;
+    --body-medium-color: #334155;
+    --body-loud-color: #081e3d;
+
+    --header-color: #102038;
+    --header-branding-color: #0c2d5a;
+    --header-bg: #ffffff;
+    --header-link-color: #0c2d5a;
+
+    --breadcrumbs-fg: #64748b;
+    --breadcrumbs-link-fg: #0c2d5a;
+    --breadcrumbs-bg: #ffffff;
+
+    --link-fg: #0c2d5a;
+    --link-hover-color: #081e3d;
+    --link-selected-fg: #081e3d;
+
+    --hairline-color: #e2e8f0;
+    --border-color: #e2e8f0;
+
+    --darkened-bg: #ffffff;
+    --selected-bg: #e8eef6;
+    --selected-row: #e8eef6;
+
+    --button-fg: #ffffff;
+    --button-bg: #0c2d5a;
+    --button-hover-bg: #081e3d;
+    --default-button-bg: #0c2d5a;
+    --default-button-hover-bg: #081e3d;
+    --object-tools-bg: #0c2d5a;
+    --object-tools-hover-bg: #081e3d;
+
+    --font-family-primary: "Inter", system-ui, sans-serif;
+}
+
+html[data-theme="dark"] {
+    --primary: #3b82f6;
+    --secondary: #1e3a8a;
+    --accent: #93c5fd;
+    --header-bg: #0f172a;
+    --header-color: #e2e8f0;
+    --header-link-color: #93c5fd;
+    --breadcrumbs-bg: #0f172a;
+    --breadcrumbs-fg: #94a3b8;
+    --breadcrumbs-link-fg: #93c5fd;
+    --button-bg: #2563eb;
+    --default-button-bg: #2563eb;
+}
+
+#header {
+    border-bottom: 1px solid var(--hairline-color);
+    box-shadow: none;
+}
+
+#site-name a {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+div.breadcrumbs {
+    border-bottom: 1px solid var(--hairline-color);
+}
+
+#content {
+    padding: 20px 24px;
+}
+
+.module,
+#changelist,
+#changelist-filter,
+.login #container {
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+#changelist {
+    background: #ffffff;
+}
+
+#changelist-filter {
+    background: #ffffff;
+}
+
+#changelist-filter h2 {
+    background: #e8eef6;
+    color: #0c2d5a;
+    font-weight: 600;
+}
+
+#result_list thead th {
+    background: #f8fafc;
+    font-weight: 600;
+}
+
+input[type="submit"],
+.button,
+.object-tools a {
+    border-radius: 8px;
+}
+
+.campus-admin-intro {
+    margin: 0 0 16px;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid var(--hairline-color);
+    border-radius: 12px;
+    color: var(--body-quiet-color);
+    line-height: 1.5;
+}
+
+.login {
+    background: #f8f9fa;
+}
+
+.login #container {
+    margin-top: 72px;
+    width: 32em;
+}
+
+.login #header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--hairline-color);
+    justify-content: flex-start;
+}
+
+.login #site-name a {
+    color: #1e293b;
+}
+
+.campus-admin-tagline {
+    margin: 0 0 16px;
+    color: var(--body-quiet-color);
+    line-height: 1.45;
+}
+
+.login .submit-row input {
+    width: 100%;
+    padding: 10px 16px;
+    font-weight: 600;
+}

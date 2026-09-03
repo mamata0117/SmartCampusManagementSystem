@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 from django.core.exceptions import PermissionDenied
 
+from accounts.context_processors import is_operational_staff
 from students.models import Student
 from .forms import PaymentForm, FeeStructureForm
 from .models import FeeStructure, Payment
@@ -12,7 +13,7 @@ from .models import FeeStructure, Payment
 
 @login_required
 def student_fee(request, student_id):
-    is_staff = request.user.is_staff or request.user.is_superuser
+    is_staff = is_operational_staff(request.user)
     is_self = Student.is_self(request.user, student_id)
     
     if not (is_staff or is_self):
@@ -205,7 +206,7 @@ def make_payment(request, student_id):
 
 @login_required
 def admin_fee_dashboard(request):
-    if not (request.user.is_staff or request.user.is_superuser):
+    if not is_operational_staff(request.user):
         raise PermissionDenied("Only administrators can view the fee dashboard.")
 
     # 1. Expected and Collected calculations
@@ -289,7 +290,7 @@ def admin_fee_dashboard(request):
 
 @login_required
 def review_payment(request, payment_id):
-    if not (request.user.is_staff or request.user.is_superuser):
+    if not is_operational_staff(request.user):
         raise PermissionDenied("Only administrators can review payments.")
 
     payment = get_object_or_404(Payment, pk=payment_id)
@@ -323,7 +324,7 @@ def review_payment(request, payment_id):
 
 @login_required
 def fee_structure_create(request):
-    if not (request.user.is_staff or request.user.is_superuser):
+    if not is_operational_staff(request.user):
         raise PermissionDenied("Only administrators can manage fee structures.")
 
     if request.method == "POST":
@@ -344,7 +345,7 @@ def fee_structure_create(request):
 
 @login_required
 def fee_structure_edit(request, pk):
-    if not (request.user.is_staff or request.user.is_superuser):
+    if not is_operational_staff(request.user):
         raise PermissionDenied("Only administrators can manage fee structures.")
 
     structure = get_object_or_404(FeeStructure, pk=pk)
@@ -367,7 +368,7 @@ def fee_structure_edit(request, pk):
 
 @login_required
 def fee_structure_toggle_active(request, pk):
-    if not (request.user.is_staff or request.user.is_superuser):
+    if not is_operational_staff(request.user):
         raise PermissionDenied("Only administrators can manage fee structures.")
 
     structure = get_object_or_404(FeeStructure, pk=pk)

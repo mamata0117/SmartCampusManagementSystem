@@ -86,9 +86,13 @@ class ResultAdmin(admin.ModelAdmin):
         "subject__subject_name",
     )
 
-    list_editable = (
-        "workflow_status",
+    autocomplete_fields = (
+        "student",
+        "subject",
+        "teacher",
     )
+
+    list_per_page = 50
 
     readonly_fields = (
         "obtained_marks",

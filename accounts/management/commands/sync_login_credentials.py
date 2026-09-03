@@ -55,7 +55,7 @@ class Command(BaseCommand):
             claim_username(user, username)
             user.set_password(password)
             if teacher.role == "SUPERVISOR":
-                user.is_staff = True
+                user.is_staff = False
                 sup_group, _ = Group.objects.get_or_create(name="Supervisors")
                 user.groups.add(sup_group)
             user.save()
@@ -64,9 +64,10 @@ class Command(BaseCommand):
 
         supervisor, created = User.objects.get_or_create(
             username="Supervisor",
-            defaults={"email": "supervisor@smartcampus.local", "is_staff": True},
+            defaults={"email": "supervisor@smartcampus.local", "is_staff": False},
         )
-        supervisor.is_staff = True
+        supervisor.is_staff = False
+        supervisor.is_superuser = False
         supervisor.set_password("Supervisor@123")
         supervisor.save()
         sup_group, _ = Group.objects.get_or_create(name="Supervisors")

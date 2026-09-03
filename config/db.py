@@ -20,7 +20,7 @@ def postgres_from_url(url):
     query = parse_qs(parsed.query)
     sslmode = (query.get("sslmode") or [None])[0]
     host = parsed.hostname or ""
-    if not sslmode and "railway" in host:
+    if not sslmode and ("railway" in host or host.endswith("rlwy.net")):
         sslmode = "require"
     config = {
         "ENGINE": "django.db.backends.postgresql",

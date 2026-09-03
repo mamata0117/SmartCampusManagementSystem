@@ -33,6 +33,7 @@ class TeacherForm(forms.ModelForm):
             "last_name",
             "email",
             "phone",
+            "date_of_birth",
             "qualification",
             "department",
             "role",
@@ -44,6 +45,10 @@ class TeacherForm(forms.ModelForm):
             "last_name": forms.TextInput(attrs={"class": "form-control form-control-sm"}),
             "email": forms.EmailInput(attrs={"class": "form-control form-control-sm"}),
             "phone": forms.TextInput(attrs={"class": "form-control form-control-sm"}),
+            "date_of_birth": forms.DateInput(
+                format="%Y-%m-%d",
+                attrs={"class": "form-control form-control-sm", "type": "date"},
+            ),
             "qualification": forms.TextInput(attrs={"class": "form-control form-control-sm"}),
             "department": forms.Select(attrs={"class": "form-select form-select-sm", "id": "id_department"}),
             "role": forms.Select(attrs={"class": "form-select form-select-sm", "id": "id_role"}),
@@ -54,6 +59,8 @@ class TeacherForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.hod = hod
         self._original_role = self.instance.role if self.instance.pk else None
+        self.fields["date_of_birth"].required = False
+        self.fields["date_of_birth"].input_formats = ["%Y-%m-%d"]
         if not hod:
             return
         self.fields["department"].initial = hod.department

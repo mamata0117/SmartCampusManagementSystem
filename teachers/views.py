@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.db import transaction
 from django.contrib.auth.models import User, Group
 
+from accounts.context_processors import is_operational_staff
 from students.models import Student
 from results.models import Result
 from .models import Teacher, TeacherAssignment, Subject
@@ -12,7 +13,7 @@ from .forms import TeacherForm
 
 
 def _is_admin(user):
-    return user.is_superuser or user.is_staff
+    return is_operational_staff(user)
 
 
 def _hod_manager(user):
@@ -265,7 +266,7 @@ def add_teacher(request):
                 user.last_name = last_name
                 
                 if role == "SUPERVISOR":
-                    user.is_staff = True
+                    user.is_staff = False
                     sup_group, _ = Group.objects.get_or_create(name="Supervisors")
                     user.groups.add(sup_group)
                 
@@ -337,7 +338,7 @@ def edit_teacher(request, teacher_id):
                     
                     sup_group, _ = Group.objects.get_or_create(name="Supervisors")
                     if teacher.role == "SUPERVISOR":
-                        user.is_staff = True
+                        user.is_staff = False
                         user.groups.add(sup_group)
                     else:
                         user.groups.remove(sup_group)

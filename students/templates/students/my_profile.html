@@ -94,7 +94,11 @@
                 <div class="col-md-6">
                     <label class="text-muted small d-block mb-1">Date of Birth</label>
                     <div class="dateofbirth text-dark">
-                        {{ student.date_of_birth|default:"—" }}
+                        {% if student.date_of_birth %}
+                            {{ student.date_of_birth|date:"F d, Y" }}
+                        {% else %}
+                            —
+                        {% endif %}
                     </div>
                 </div>
 

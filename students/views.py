@@ -2,13 +2,14 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.core.exceptions import PermissionDenied
 
+from accounts.context_processors import is_operational_staff
 from .forms import StudentForm
 from .models import Student
 
 
 @login_required
 def student_list(request):
-    is_staff = request.user.is_staff or request.user.is_superuser
+    is_staff = is_operational_staff(request.user)
     from teachers.models import Teacher
     is_teacher = Teacher.for_user(request.user) is not None
     
@@ -24,7 +25,7 @@ def student_list(request):
 
 @login_required
 def student_detail(request, student_id):
-    is_staff = request.user.is_staff or request.user.is_superuser
+    is_staff = is_operational_staff(request.user)
     from teachers.models import Teacher
     is_teacher = Teacher.for_user(request.user) is not None
     is_self = Student.is_self(request.user, student_id)
@@ -43,7 +44,7 @@ from django.contrib import messages
 
 @login_required
 def student_create(request):
-    if not (request.user.is_staff or request.user.is_superuser):
+    if not is_operational_staff(request.user):
         messages.error(request, "Only administrators and staff can register new students.")
         return redirect("students:list")
 
@@ -71,7 +72,7 @@ def student_create(request):
 
 @login_required
 def student_update(request, student_id):
-    if not (request.user.is_staff or request.user.is_superuser):
+    if not is_operational_staff(request.user):
         messages.error(request, "Only administrators and staff can edit student records.")
         return redirect("students:list")
 
@@ -101,7 +102,7 @@ def student_update(request, student_id):
 
 @login_required
 def student_delete(request, student_id):
-    if not (request.user.is_staff or request.user.is_superuser):
+    if not is_operational_staff(request.user):
         messages.error(request, "Only administrators and staff can delete student records.")
         return redirect("students:list")
 

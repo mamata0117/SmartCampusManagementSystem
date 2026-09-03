@@ -1,69 +1,88 @@
 {% extends "accounts/base.html" %}
 
 {% block title %}Teacher Dashboard | Smart Campus{% endblock %}
+{% block navbar_brand %}Dashboard{% endblock %}
 
 {% block content %}
 
-<!-- WELCOME HERO BANNER -->
-<div class="welcomecard" style="background: linear-gradient(135deg, #1e293b, #334155); border-radius: 12px; padding: 24px; color: #ffffff; margin-bottom: 24px; position: relative; overflow: hidden;">
-    <div class="welcomecontent" style="position: relative; z-index: 2;">
-        <span class="welcomebadge" style="background: rgba(255, 255, 255, 0.1); padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 500;">
-            <i class="bi bi-calendar-event"></i> {% now "A, d M Y" %}
-        </span>
-        <h2 class="fw-bold mt-2 mb-1">Welcome back, {{ teacher.first_name }}!</h2>
-        <p class="mb-0 opacity-75 small">
-            Department of <strong>{{ teacher.department }}</strong> &bull; Role: 
-            <strong>
-                {% if teacher.role == "HOD" %}
-                    Head of Department (HOD)
-                {% else %}
-                    Teacher
-                {% endif %}
-            </strong>
+<div class="welcomecard">
+    <div class="welcomecontent">
+        <h2>Welcome back, {{ teacher.first_name }}!</h2>
+        <p class="mb-0 text-muted small">
+            Department of <strong>{{ teacher.department }}</strong>
+            &bull;
+            {% if teacher.role == "HOD" %}
+                Head of Department (HOD)
+            {% else %}
+                Teacher
+            {% endif %}
         </p>
     </div>
+    <span class="welcomebadge">
+        <i class="bi bi-calendar-event" aria-hidden="true"></i> {% now "l, d M Y" %}
+    </span>
 </div>
 
-<!-- ========================================= -->
-<!-- SUMMARY STATS -->
-<!-- ========================================= -->
 <div class="row g-3 mb-4">
-    <div class="col-md-6">
-        <div class="dashboardcard d-flex align-items-center gap-3">
-            <div class="staticon blue">
-                <i class="bi bi-journal-text"></i>
-            </div>
-            <div>
-                <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Assigned Subjects</small>
-                <h4 class="fw-bold mb-0 text-dark">{{ assignments|length }}</h4>
-            </div>
+    <div class="col-6 col-md-4">
+        <div class="kpicard">
+            <span class="kpicard-icon" aria-hidden="true"><i class="bi bi-journal-text"></i></span>
+            <span class="kpicard-label">Assigned Subjects</span>
+            <p class="kpicard-value">{{ assignments|length }}</p>
+            <p class="kpicard-hint">This semester</p>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="dashboardcard d-flex align-items-center gap-3">
-            <div class="staticon green">
-                <i class="bi bi-calendar-check"></i>
-            </div>
-            <div>
-                <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Attendance Tracker</small>
-                <h4 class="fw-bold mb-0 text-dark">Active</h4>
-            </div>
+    <div class="col-6 col-md-4">
+        <div class="kpicard gold">
+            <span class="kpicard-icon" aria-hidden="true"><i class="bi bi-calendar-check"></i></span>
+            <span class="kpicard-label">Attendance</span>
+            <p class="kpicard-value is-text">Active</p>
+            <p class="kpicard-hint">Ready to record</p>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="kpicard">
+            <span class="kpicard-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
+            <span class="kpicard-label">Department</span>
+            <p class="kpicard-value is-text">{{ teacher.department }}</p>
+            <p class="kpicard-hint">Teaching unit</p>
         </div>
     </div>
 </div>
 
-<!-- ========================================= -->
-<!-- ATTENDANCE PANEL -->
-<!-- ========================================= -->
-<div class="profilecard p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div>
-            <h6 class="fw-bold text-dark mb-1"><i class="bi bi-calendar2-check text-success me-1"></i> Record Attendance</h6>
-            <p class="text-muted mb-0" style="font-size: 0.8rem;">Mark and record student attendance for your assigned subjects.</p>
+<div class="workspace">
+    <div class="workgroup">
+        <p class="workgroup-label">Teaching</p>
+        <div class="actiongrid">
+            <a href="{% url 'attendance:take_attendance' %}" class="actionrow">
+                <span class="actionrow-icon" aria-hidden="true"><i class="bi bi-calendar-plus"></i></span>
+                <span>
+                    <span class="actionrow-title">Take Attendance</span>
+                    <span class="actionrow-hint">Mark students for your classes</span>
+                </span>
+            </a>
+            <a href="{% url 'results:manage_results' %}" class="actionrow">
+                <span class="actionrow-icon" aria-hidden="true"><i class="bi bi-file-earmark-bar-graph"></i></span>
+                <span>
+                    <span class="actionrow-title">Enter Results</span>
+                    <span class="actionrow-hint">Record and submit marks</span>
+                </span>
+            </a>
+            <a href="{% url 'results:manage_results' %}" class="actionrow">
+                <span class="actionrow-icon" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></span>
+                <span>
+                    <span class="actionrow-title">My Classes</span>
+                    <span class="actionrow-hint">Subjects assigned to you</span>
+                </span>
+            </a>
+            <a href="{% url 'teachers:detail' teacher_id=teacher.teacher_id %}" class="actionrow">
+                <span class="actionrow-icon" aria-hidden="true"><i class="bi bi-person"></i></span>
+                <span>
+                    <span class="actionrow-title">My Profile</span>
+                    <span class="actionrow-hint">{{ teacher.teacher_id }}</span>
+                </span>
+            </a>
         </div>
-        <a href="{% url 'attendance:take_attendance' %}" class="primarybutton">
-            <i class="bi bi-calendar-plus"></i> Take Attendance
-        </a>
     </div>
 </div>
 
@@ -123,46 +142,60 @@
 <!-- HOD MANAGEMENT SECTION -->
 <!-- ========================================= -->
 {% if teacher.role == "HOD" %}
-<div class="mt-5">
-    <div class="mb-4">
-        <h4 class="fw-bold text-dark mb-1">
-            <i class="bi bi-shield-check text-primary"></i> {{ teacher.department }} Department Management
-        </h4>
-        <p class="text-muted small">Head of Department (HOD) Administration Portal</p>
-    </div>
+<div class="workspace">
+    <p class="workspace-title">{{ teacher.department }} Department</p>
+    <p class="text-muted small mb-3">Head of Department (HOD) oversight</p>
 
-    <!-- HOD Stats -->
     <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="dashboardcard d-flex align-items-center gap-3">
-                <div class="staticon blue"><i class="bi bi-people-fill"></i></div>
-                <div>
-                    <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Department Faculty</small>
-                    <h4 class="fw-bold mb-0 text-dark">{{ department_teachers|length }}</h4>
-                </div>
+        <div class="col-6 col-md-4">
+            <div class="kpicard">
+                <span class="kpicard-icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+                <span class="kpicard-label">Department Faculty</span>
+                <p class="kpicard-value">{{ department_teachers|length }}</p>
+                <p class="kpicard-hint">Teachers in department</p>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="dashboardcard d-flex align-items-center gap-3">
-                <div class="staticon green"><i class="bi bi-mortarboard-fill"></i></div>
-                <div>
-                    <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Department Students</small>
-                    <h4 class="fw-bold mb-0 text-dark">{{ department_students|length }}</h4>
-                </div>
+        <div class="col-6 col-md-4">
+            <div class="kpicard">
+                <span class="kpicard-icon" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+                <span class="kpicard-label">Department Students</span>
+                <p class="kpicard-value">{{ department_students|length }}</p>
+                <p class="kpicard-hint">Enrolled in department</p>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="dashboardcard d-flex align-items-center gap-3">
-                <div class="staticon yellow"><i class="bi bi-journal-code"></i></div>
-                <div>
-                    <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Subject Assignments</small>
-                    <h4 class="fw-bold mb-0 text-dark">{{ department_subjects|length }}</h4>
-                </div>
+        <div class="col-12 col-md-4">
+            <div class="kpicard gold">
+                <span class="kpicard-icon" aria-hidden="true"><i class="bi bi-journal-code"></i></span>
+                <span class="kpicard-label">Subject Assignments</span>
+                <p class="kpicard-value">{{ department_subjects|length }}</p>
+                <p class="kpicard-hint">Course allocations</p>
             </div>
         </div>
     </div>
 
-    <!-- HOD: Teachers List -->
+    {% if can_manage_teachers %}
+    <div class="workgroup">
+        <p class="workgroup-label">Faculty</p>
+        <div class="actiongrid">
+            <a href="{% url 'teachers:list' %}" class="actionrow">
+                <span class="actionrow-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                <span>
+                    <span class="actionrow-title">Faculty directory</span>
+                    <span class="actionrow-hint">View department teachers</span>
+                </span>
+            </a>
+            <a href="{% url 'teachers:add_teacher' %}" class="actionrow">
+                <span class="actionrow-icon" aria-hidden="true"><i class="bi bi-person-plus"></i></span>
+                <span>
+                    <span class="actionrow-title">Add Teacher</span>
+                    <span class="actionrow-hint">Register faculty in department</span>
+                </span>
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
     <div class="resultcard mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h6 class="mb-0 fw-bold">Department Faculty Directory</h6>
@@ -233,7 +266,7 @@
         </div>
     </div>
 
-    <!-- HOD: Students List -->
+    <p class="workgroup-label">Students</p>
     <div class="resultcard mb-4">
         <div class="card-header">
             <h6 class="mb-0 fw-bold">Department Students Enrolled</h6>
@@ -286,7 +319,7 @@
         </div>
     </div>
 
-    <!-- HOD: Subject Assignments -->
+    <p class="workgroup-label">Courses</p>
     <div class="resultcard mb-4">
         <div class="card-header">
             <h6 class="mb-0 fw-bold">Department Subject Allocations</h6>
@@ -326,7 +359,6 @@
             {% endif %}
         </div>
     </div>
-</div>
 {% endif %}
 
 {% endblock %}

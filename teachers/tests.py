@@ -82,6 +82,30 @@ class TeacherManagementTestCase(TestCase):
         self.assertIn(self.subject1, assigned_subjects)
         self.assertIn(self.subject2, assigned_subjects)
 
+    def test_teacher_profile_shows_formatted_date_of_birth(self):
+        from datetime import date
+
+        self.client.login(username="admin_user", password="password")
+        self.client.post("/teachers/add/", {
+            "teacher_id": "T803",
+            "first_name": "Bina",
+            "last_name": "Karki",
+            "email": "bina@smartcampus.com",
+            "phone": "9812345675",
+            "date_of_birth": "1990-05-20",
+            "qualification": "M.Sc.",
+            "department": "Civil",
+            "role": "TEACHER",
+            "status": "ACTIVE",
+        })
+        teacher = Teacher.objects.get(teacher_id="T803")
+        self.assertEqual(teacher.date_of_birth, date(1990, 5, 20))
+        profile = self.client.get("/teachers/T803/")
+        self.assertEqual(profile.status_code, 200)
+        self.assertContains(profile, "May 20, 1990")
+        self.assertContains(profile, "years old")
+        self.assertContains(profile, "Date of Birth")
+
     def test_teacher_unassigned_course_results_access_block(self):
         # Create a teacher
         user = User.objects.create_user(username="T802", password="password")

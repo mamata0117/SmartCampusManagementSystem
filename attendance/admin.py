@@ -27,7 +27,16 @@ class AttendanceAdmin(admin.ModelAdmin):
         "assignment__subject__subject_code",
         "assignment__subject__subject_name",
     )
-
+    autocomplete_fields = (
+        "student",
+        "assignment",
+    )
+    date_hierarchy = "date"
+    list_per_page = 50
     list_editable = (
         "status",
+    )
+    readonly_fields = (
+        "created_at",
+        "updated_at",
     )

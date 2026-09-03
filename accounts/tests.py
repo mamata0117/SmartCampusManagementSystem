@@ -130,6 +130,8 @@ class DemoRoleLoginTest(TestCase):
         self.assertNotContains(response, "Admin@123")
         self.assertNotContains(response, "Don't have an account?")
         self.assertNotContains(response, "Register")
+        self.assertNotContains(response, "btn-outline-primary")
+        self.assertContains(response, "Login")
         self.assertEqual(self.client.get("/register/").status_code, 404)
 
     def test_teacher_home_goes_to_teacher_dashboard(self):
@@ -174,12 +176,40 @@ class DemoRoleLoginTest(TestCase):
         self.assertNotContains(response, "Advanced Web Engineering")
         self.assertNotContains(response, "Profile Association Required")
 
-    def test_supervisor_home_shows_admin_dashboard(self):
+    def test_supervisor_is_limited_to_result_phase(self):
         self.client.login(username="Supervisor", password="Supervisor@123")
-        response = self.client.get("/")
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Administrative Controls")
-        self.assertNotContains(response, "Profile Association Required")
+        supervisor = User.objects.get(username="Supervisor")
+        self.assertFalse(supervisor.is_staff)
+        self.assertFalse(supervisor.is_superuser)
+
+        home = self.client.get("/")
+        self.assertRedirects(home, "/results/manage/")
+
+        results = self.client.get("/results/manage/")
+        self.assertEqual(results.status_code, 200)
+        self.assertContains(results, "Supervisor")
+        self.assertNotContains(results, ">Students<")
+        self.assertNotContains(results, "Manage Fees")
+        self.assertNotContains(results, "Django Admin")
+        self.assertNotContains(results, "Force Entry")
+        self.assertNotContains(results, "Administrative Controls")
+
+        self.assertEqual(self.client.get("/students/").status_code, 403)
+        self.assertEqual(self.client.get("/teachers/").status_code, 403)
+        self.assertEqual(self.client.get("/fees/dashboard/").status_code, 403)
+
+        from teachers.models import Subject
+        subject = Subject.objects.create(
+            subject_code="CSC-SUP",
+            subject_name="Supervisor Guard",
+            department="Computer",
+            semester=2,
+            credit_hours=3,
+        )
+        self.assertEqual(
+            self.client.get(f"/results/subject/{subject.id}/").status_code,
+            403,
+        )
 
 
 class SeedDemoDataTest(TestCase):
@@ -231,6 +261,15 @@ class RailwayDatabaseConfigTest(SimpleTestCase):
         self.assertEqual(config["PORT"], "5432")
         self.assertEqual(config["OPTIONS"]["sslmode"], "require")
 
+    def test_public_proxy_url_requires_ssl(self):
+        env = {
+            "DATABASE_URL": "postgres://campus:secret@acela.proxy.rlwy.net:25263/railway",
+        }.get
+        config = database_config(env)
+        self.assertEqual(config["HOST"], "acela.proxy.rlwy.net")
+        self.assertEqual(config["PORT"], "25263")
+        self.assertEqual(config["OPTIONS"]["sslmode"], "require")
+
     def test_split_vars_used_without_database_url(self):
         env = {
             "DB_NAME": "smartcampus",
@@ -271,3 +310,54 @@ class StaticAssetsTest(SimpleTestCase):
     def test_login_page_links_custom_stylesheet(self):
         response = self.client.get("/login/")
         self.assertContains(response, 'href="/static/css/style.css"')
+        self.assertContains(response, "/static/img/smartcampus_logo.png")
+
+
+class DjangoAdminUiTest(TestCase):
+
+    def test_admin_login_uses_campus_branding(self):
+        response = self.client.get("/admin/login/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Smart Campus")
+        self.assertContains(response, "/static/css/admin.css")
+        self.assertContains(response, "SuperUser records only")
+
+    def test_teacher_changelist_omits_salary_column(self):
+        from results.admin import ResultAdmin
+        from teachers.admin import TeacherAdmin
+
+        self.assertNotIn("salary", TeacherAdmin.list_display)
+        self.assertFalse(getattr(ResultAdmin, "list_editable", ()))
+
+        User.objects.create_superuser(username="admin_user", password="password")
+        Teacher.objects.create(
+            teacher_id="T-ADM-01",
+            first_name="Ada",
+            last_name="Lovelace",
+            email="ada-admin@campus.test",
+            phone="9812345699",
+            department="Computer",
+            role="TEACHER",
+        )
+        self.client.login(username="admin_user", password="password")
+        response = self.client.get("/admin/teachers/teacher/")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "field-salary")
+        self.assertContains(response, "field-status")
+
+
+class LoginPdfSiteUrlTest(SimpleTestCase):
+
+    def test_default_one_click_url_is_live_railway(self):
+        from export_login_details import LIVE_SITE_URL, resolve_site_url
+        self.assertEqual(
+            resolve_site_url(lambda name, default=None: None),
+            LIVE_SITE_URL,
+        )
+        self.assertTrue(LIVE_SITE_URL.startswith("https://"))
+        self.assertIn("up.railway.app", LIVE_SITE_URL)
+
+    def test_site_url_env_overrides_live_default(self):
+        from export_login_details import resolve_site_url
+        env = {"SITE_URL": "http://127.0.0.1:8000/"}.get
+        self.assertEqual(resolve_site_url(env), "http://127.0.0.1:8000")

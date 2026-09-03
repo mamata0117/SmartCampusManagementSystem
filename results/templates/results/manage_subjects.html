@@ -1,80 +1,63 @@
 {% extends "accounts/base.html" %}
 
 {% block title %}Results Dashboard | Smart Campus{% endblock %}
+{% block navbar_brand %}Results{% endblock %}
 
 {% block content %}
 
-<!-- HEADER & ACTION -->
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-    <div>
-        <h2 class="fw-bold text-dark mb-1">Academic Results Controller</h2>
-        <p class="text-muted mb-0">
+<div class="welcomecard">
+    <div class="welcomecontent">
+        <h2>Results</h2>
+        <p class="mb-0 text-muted small">
             {% if is_supervisor %}
                 Logged in as <strong>Supervisor</strong>. Review, approve, and officially publish grades.
+            {% elif is_campus_admin %}
+                Review submitted sheets and publish official grades.
             {% else %}
-                Logged in as <strong>Teacher</strong>. Record marks and submit them for review.
+                Record marks and submit them for review.
             {% endif %}
         </p>
     </div>
-    {% if not is_supervisor %}
+    {% if teacher %}
         <a href="{% url 'teachers:dashboard' %}" class="backbutton text-decoration-none">
             <i class="bi bi-arrow-left"></i> Teacher Dashboard
         </a>
-    {% else %}
-        <a href="{% url 'home' %}" class="backbutton text-decoration-none">
-            <i class="bi bi-arrow-left"></i> Admin Dashboard
-        </a>
+    {% elif is_supervisor %}
+        <span class="welcomebadge">Exam supervision</span>
     {% endif %}
 </div>
 
-<!-- STATS SUMMARY CARDS (SUPERVISOR STYLE) -->
 <div class="row g-3 mb-4">
-    <!-- Pending Review -->
     <div class="col-6 col-md-3">
-        <div class="dashboardcard d-flex align-items-center gap-3 py-3 bg-white">
-            <div class="staticon yellow">
-                <i class="bi bi-clock-history"></i>
-            </div>
-            <div>
-                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Pending Review</small>
-                <h4 class="mb-0 fw-bold text-warning">{{ results_pending }}</h4>
-            </div>
+        <div class="kpicard gold">
+            <span class="kpicard-icon" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+            <span class="kpicard-label">Pending Review</span>
+            <p class="kpicard-value">{{ results_pending }}</p>
+            <p class="kpicard-hint">Awaiting action</p>
         </div>
     </div>
-    <!-- Approved -->
     <div class="col-6 col-md-3">
-        <div class="dashboardcard d-flex align-items-center gap-3 py-3 bg-white">
-            <div class="staticon blue">
-                <i class="bi bi-patch-check-fill"></i>
-            </div>
-            <div>
-                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Approved Sheets</small>
-                <h4 class="mb-0 fw-bold text-primary">{{ results_approved }}</h4>
-            </div>
+        <div class="kpicard">
+            <span class="kpicard-icon" aria-hidden="true"><i class="bi bi-patch-check-fill"></i></span>
+            <span class="kpicard-label">Approved Sheets</span>
+            <p class="kpicard-value">{{ results_approved }}</p>
+            <p class="kpicard-hint">Ready to publish</p>
         </div>
     </div>
-    <!-- Published -->
     <div class="col-6 col-md-3">
-        <div class="dashboardcard d-flex align-items-center gap-3 py-3 bg-white">
-            <div class="staticon green">
-                <i class="bi bi-check-circle-fill"></i>
-            </div>
-            <div>
-                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Published Sheets</small>
-                <h4 class="mb-0 fw-bold text-success">{{ results_published }}</h4>
-            </div>
+        <div class="kpicard">
+            <span class="kpicard-icon" aria-hidden="true"><i class="bi bi-check-circle-fill"></i></span>
+            <span class="kpicard-label">Published Sheets</span>
+            <p class="kpicard-value">{{ results_published }}</p>
+            <p class="kpicard-hint">Released to students</p>
         </div>
     </div>
-    <!-- Correction Required -->
     <div class="col-6 col-md-3">
-        <div class="dashboardcard d-flex align-items-center gap-3 py-3 bg-white">
-            <div class="staticon red">
-                <i class="bi bi-arrow-counterclockwise"></i>
-            </div>
-            <div>
-                <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Correction Required</small>
-                <h4 class="mb-0 fw-bold text-danger">{{ results_corrections }}</h4>
-            </div>
+        <div class="kpicard">
+            <span class="kpicard-icon" aria-hidden="true"><i class="bi bi-arrow-counterclockwise"></i></span>
+            <span class="kpicard-label">Correction Required</span>
+            <p class="kpicard-value">{{ results_corrections }}</p>
+            <p class="kpicard-hint">Returned to teacher</p>
         </div>
     </div>
 </div>
@@ -170,22 +153,17 @@
                                 <td class="text-end pe-4">
                                     <div class="d-flex justify-content-end gap-1">
                                         {% if is_supervisor or is_admin %}
-                                            {% if assignment.results_status == "Submitted" %}
-                                                <a href="{% url 'results:admin_review_subject_results' subject_id=assignment.subject.id %}" class="btn btn-sm btn-outline-warning py-1 px-2" style="font-size: 0.78rem;">
-                                                    <i class="bi bi-shield-shaded"></i> Review
+                                            {% if assignment.results_status == "Submitted" or assignment.results_status == "Approved" or assignment.results_status == "Published" %}
+                                                <a href="{% url 'results:admin_review_subject_results' subject_id=assignment.subject.id %}" class="btn btn-sm {% if assignment.results_status == 'Submitted' %}btn-outline-warning{% elif assignment.results_status == 'Approved' %}btn-outline-info{% else %}btn-outline-success{% endif %} py-1 px-2" style="font-size: 0.78rem;">
+                                                    <i class="bi bi-shield-shaded"></i>
+                                                    {% if assignment.results_status == "Submitted" %}Review{% elif assignment.results_status == "Approved" %}View / Publish{% else %}View Published{% endif %}
                                                 </a>
-                                            {% elif assignment.results_status == "Approved" %}
-                                                <a href="{% url 'results:admin_review_subject_results' subject_id=assignment.subject.id %}" class="btn btn-sm btn-outline-info py-1 px-2" style="font-size: 0.78rem;">
-                                                    <i class="bi bi-eye"></i> View Approved
-                                                </a>
-                                            {% elif assignment.results_status == "Published" %}
-                                                <a href="{% url 'results:admin_review_subject_results' subject_id=assignment.subject.id %}" class="btn btn-sm btn-outline-success py-1 px-2" style="font-size: 0.78rem;">
-                                                    <i class="bi bi-eye"></i> View Published
-                                                </a>
-                                            {% else %}
+                                            {% elif is_admin %}
                                                 <a href="{% url 'results:enter_results' subject_id=assignment.subject.id %}" class="btn btn-sm btn-outline-secondary py-1 px-2" style="font-size: 0.78rem;">
                                                     <i class="bi bi-pencil-square"></i> Force Entry
                                                 </a>
+                                            {% else %}
+                                                <span class="text-muted small">Waiting for teacher</span>
                                             {% endif %}
                                         {% else %}
                                             <a href="{% url 'results:enter_results' subject_id=assignment.subject.id %}" class="primarybutton btn-sm py-1 px-2" style="font-size: 0.78rem;">

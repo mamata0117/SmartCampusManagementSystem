@@ -6,6 +6,7 @@ from django.http import JsonResponse
 from django.urls import reverse
 from datetime import datetime
 
+from accounts.context_processors import is_operational_staff
 from students.models import Student
 from teachers.models import Teacher, TeacherAssignment, Subject
 from .models import Attendance
@@ -19,7 +20,7 @@ def get_subjects(request):
     if not department or not semester:
         return JsonResponse({'subjects': []})
         
-    is_admin = request.user.is_staff or request.user.is_superuser
+    is_admin = is_operational_staff(request.user)
     teacher = None
     if not is_admin:
         teacher = Teacher.for_user(request.user)
@@ -54,7 +55,7 @@ def get_subjects(request):
 
 @login_required
 def take_attendance(request):
-    is_admin = request.user.is_staff or request.user.is_superuser
+    is_admin = is_operational_staff(request.user)
     teacher = None
     
     if not is_admin:

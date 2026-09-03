@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404
 
 from students.models import Student
-from accounts.context_processors import is_campus_admin
+from accounts.context_processors import is_campus_admin, is_supervisor_user
 
 
 DEMO_ROLES = ("student", "teacher", "hod", "supervisor", "superuser")
@@ -111,6 +111,9 @@ def home(request):
     student = Student.for_user(request.user)
     from teachers.models import Teacher
     teacher = Teacher.for_user(request.user)
+
+    if is_supervisor_user(request.user):
+        return redirect("results:manage_results")
 
     if teacher and not is_campus_admin(request.user):
         return redirect("teachers:dashboard")

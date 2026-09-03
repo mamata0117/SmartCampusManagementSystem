@@ -18,11 +18,27 @@ media/
 staticfiles/
 *.log
 
-# Credentials export
-Login_Details.pdf
+# Credentials export (passwords)
 *.dump
+
+# Academic reports, LaTeX, and report-only assets (do not push)
+*.pdf
+*.tex
+*.lof
+*.lot
+*.aux
+*.toc
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.xdv
+*.bbl
+*.blg
+images/
 
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
+tools/

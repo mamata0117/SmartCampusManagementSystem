@@ -97,9 +97,10 @@
                         <td class="text-muted ps-0 py-2">Date of Birth</td>
                         <td class="text-dark py-2">
                             {% if teacher.date_of_birth %}
-                                {{ teacher.date_of_birth|date:"F d, Y" }} ({{ teacher.calculate_age }} years old)
+                                <div class="dateofbirth">{{ teacher.date_of_birth|date:"F d, Y" }}</div>
+                                <div class="age-label mt-1">{{ teacher.calculate_age }} years old</div>
                             {% else %}
-                                —
+                                <span class="text-muted">Not provided</span>
                             {% endif %}
                         </td>
                     </tr>

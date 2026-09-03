@@ -18,19 +18,18 @@ from reportlab.lib import colors
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
+from accounts.context_processors import (
+    can_supervise_results,
+    is_operational_staff,
+    is_supervisor_user,
+)
+
 from .models import Result, ResultConfig, ResultAuditLog, calculate_grade_details
 from .forms import ResultBulkEntryForm, ResultForm
 
 
 def is_supervisor(user):
-    """Helper to check if user has Supervisor permissions."""
-    if not user.is_authenticated:
-        return False
-    return (
-        user.is_superuser or
-        user.groups.filter(name="Supervisors").exists() or
-        user.has_perm("results.publish_results")
-    )
+    return can_supervise_results(user)
 
 
 def get_student_gpa_data(student, is_admin_or_staff=False):
@@ -113,7 +112,7 @@ def get_student_gpa_data(student, is_admin_or_staff=False):
 
 @login_required
 def student_result(request, student_id):
-    is_staff = request.user.is_staff or request.user.is_superuser or is_supervisor(request.user)
+    is_staff = is_operational_staff(request.user)
     is_teacher = Teacher.for_user(request.user) is not None
     is_self = Student.is_self(request.user, student_id)
     
@@ -145,7 +144,7 @@ def student_result(request, student_id):
 
 @login_required
 def student_transcript(request, student_id):
-    is_staff = request.user.is_staff or request.user.is_superuser or is_supervisor(request.user)
+    is_staff = is_operational_staff(request.user)
     is_self = Student.is_self(request.user, student_id)
     
     if not (is_staff or is_self):
@@ -174,7 +173,7 @@ def student_transcript(request, student_id):
 @login_required
 def student_result_pdf(request, student_id):
     """Secure PDF generator using ReportLab."""
-    is_staff_or_supervisor = request.user.is_staff or request.user.is_superuser or is_supervisor(request.user)
+    is_staff_or_supervisor = is_operational_staff(request.user)
     is_self = Student.is_self(request.user, student_id)
     
     if not (is_staff_or_supervisor or is_self):
@@ -335,8 +334,8 @@ def student_result_pdf(request, student_id):
 
 @login_required
 def manage_results(request):
-    is_admin = request.user.is_superuser or request.user.is_staff
-    is_sup = is_supervisor(request.user)
+    is_admin = is_operational_staff(request.user)
+    is_sup = is_supervisor_user(request.user)
     teacher = None
 
     if not (is_admin or is_sup):
@@ -414,8 +413,11 @@ def manage_results(request):
 @login_required
 def enter_results(request, subject_id):
     subject = get_object_or_404(Subject, id=subject_id)
-    is_admin = request.user.is_superuser or request.user.is_staff
+    is_admin = is_operational_staff(request.user)
     teacher = None
+
+    if is_supervisor_user(request.user):
+        raise PermissionDenied("Supervisors review, edit in phase, and publish. Mark entry is for teachers.")
 
     if not is_admin:
         teacher = Teacher.for_user(request.user)
@@ -532,7 +534,7 @@ def enter_results(request, subject_id):
 
 @login_required
 def admin_review_subject_results(request, subject_id):
-    if not (request.user.is_superuser or request.user.is_staff or is_supervisor(request.user)):
+    if not is_supervisor(request.user):
         raise PermissionDenied("Only supervisors can review results.")
 
     subject = get_object_or_404(Subject, id=subject_id)
@@ -553,7 +555,7 @@ def admin_review_subject_results(request, subject_id):
 
 @login_required
 def admin_approve_subject_results(request, subject_id):
-    if not (request.user.is_superuser or request.user.is_staff or is_supervisor(request.user)):
+    if not is_supervisor(request.user):
         raise PermissionDenied("Only supervisors can approve results.")
 
     subject = get_object_or_404(Subject, id=subject_id)
@@ -584,7 +586,7 @@ def admin_approve_subject_results(request, subject_id):
 
 @login_required
 def admin_reject_subject_results(request, subject_id):
-    if not (request.user.is_superuser or request.user.is_staff or is_supervisor(request.user)):
+    if not is_supervisor(request.user):
         raise PermissionDenied("Only supervisors can request correction.")
 
     subject = get_object_or_404(Subject, id=subject_id)
@@ -681,7 +683,7 @@ def admin_publish_subject_results(request, subject_id):
 
 @login_required
 def admin_change_published_mark(request, result_id):
-    if not (request.user.is_superuser or request.user.is_staff or is_supervisor(request.user)):
+    if not is_supervisor(request.user):
         raise PermissionDenied("Only administrators/supervisors can modify published results.")
 
     result = get_object_or_404(Result, id=result_id)
