@@ -1,19 +1,42 @@
+import csv
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from io import StringIO
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib.auth.models import User
-from django.core.management import call_command
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase, TestCase
 
 from attendance.models import Attendance
+from accounts.passwords import RETIRED_DEFAULT_PASSWORDS, generate_password
 from config.db import database_config
+from config.secrets import resolve_secret_key
 from fees.models import Payment
 from results.models import Result
 from students.models import Student
 from teachers.models import Subject, Teacher
 
 
+def printed_logins(output):
+    """Map username to the password printed by sync_login_credentials."""
+    logins = {}
+    for line in output.splitlines():
+        if " -> " in line and " / " in line:
+            username, password = line.split(" -> ")[1].split(" / ")
+            logins[username] = password
+    return logins
+
+
 class LoginCredentialsCommandTest(TestCase):
 
-    def test_sync_sets_role_and_student_passwords(self):
-        student = Student.objects.create(
+    def setUp(self):
+        self.student = Student.objects.create(
             student_id="C1-002",
             first_name="Grace",
             last_name="Hopper",
@@ -22,10 +45,12 @@ class LoginCredentialsCommandTest(TestCase):
             department="Computer",
             semester=1,
         )
-        teacher_user = User.objects.create_user(username="T900", password="old")
+        self.student.user.set_password("Student@123")
+        self.student.user.save()
+        self.teacher_user = User.objects.create_user(username="T900", password="Teacher@123")
         Teacher.objects.create(
             teacher_id="T900",
-            user=teacher_user,
+            user=self.teacher_user,
             first_name="Jane",
             last_name="Doe",
             email="jane@campus.test",
@@ -34,24 +59,91 @@ class LoginCredentialsCommandTest(TestCase):
             role="TEACHER",
         )
 
-        call_command("sync_login_credentials")
+    def sync(self):
+        out = StringIO()
+        call_command("sync_login_credentials", stdout=out)
+        return out.getvalue()
 
-        student.refresh_from_db()
-        self.assertTrue(
-            self.client.login(
-                username=student.roll_number,
-                password=Student.DEFAULT_PASSWORD,
-            )
+    def test_sync_replaces_defaults_with_random_passwords_shown_once(self):
+        output = self.sync()
+        logins = printed_logins(output)
+        self.assertEqual(
+            set(logins), {self.student.roll_number, "T900", "Supervisor", "Admin"}
         )
-        self.client.logout()
-        self.assertTrue(self.client.login(username="T900", password="Teacher@123"))
-        self.client.logout()
-        self.assertTrue(self.client.login(username="Supervisor", password="Supervisor@123"))
-        self.client.logout()
-        self.assertTrue(self.client.login(username="Admin", password="Admin@123"))
+        self.assertEqual(len(set(logins.values())), 4)
+        for default in RETIRED_DEFAULT_PASSWORDS:
+            self.assertNotIn(default, output)
+        for username, password in logins.items():
+            self.assertTrue(self.client.login(username=username, password=password))
+        self.assertFalse(self.client.login(username="T900", password="Teacher@123"))
+
+        # A second run changes nothing and shows no password again.
+        self.assertEqual(printed_logins(self.sync()), {})
+        self.assertTrue(self.client.login(username="T900", password=logins["T900"]))
+
+    def test_sync_keeps_private_passwords(self):
+        self.teacher_user.set_password("my own secret")
+        self.teacher_user.save()
+        self.assertNotIn("T900", printed_logins(self.sync()))
+        self.assertTrue(self.client.login(username="T900", password="my own secret"))
+
+    def test_sync_does_not_add_admin_or_reactivate_accounts(self):
+        User.objects.create_superuser(username="owner", password="my own secret")
+        self.sync()
+        self.assertFalse(User.objects.filter(username="Admin").exists())
+
+        admin = User.objects.create_superuser(username="Admin", password="x", is_active=False)
+        self.sync()
+        admin.refresh_from_db()
+        self.assertFalse(admin.is_active)
 
 
-class DemoRoleLoginTest(TestCase):
+class ResetDefaultPasswordsTest(TestCase):
+
+    def setUp(self):
+        self.default_user = User.objects.create_user(username="T1", password="HOD@123")
+        self.private_user = User.objects.create_user(username="T2", password="my own secret")
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "passwords.csv"
+
+    def reset(self, **options):
+        call_command("reset_default_passwords", stdout=StringIO(), **options)
+        self.default_user.refresh_from_db()
+        self.private_user.refresh_from_db()
+
+    def test_resets_only_default_passwords_and_saves_list(self):
+        self.reset(output=str(self.path))
+        with open(self.path, newline="", encoding="utf-8") as file:
+            rows = list(csv.DictReader(file))
+        self.assertEqual([row["username"] for row in rows], ["T1"])
+        self.assertTrue(self.default_user.check_password(rows[0]["password"]))
+        self.assertFalse(self.default_user.check_password("HOD@123"))
+        self.assertTrue(self.private_user.check_password("my own secret"))
+
+    def test_dry_run_changes_nothing(self):
+        self.reset(dry_run=True)
+        self.assertTrue(self.default_user.check_password("HOD@123"))
+
+    def test_refuses_project_folder_and_existing_file(self):
+        with self.assertRaises(CommandError):
+            self.reset(output=str(settings.BASE_DIR / "passwords.csv"))
+        self.path.write_text("keep me")
+        with self.assertRaises(CommandError):
+            self.reset(output=str(self.path))
+        self.assertEqual(self.path.read_text(), "keep me")
+        self.assertTrue(self.default_user.check_password("HOD@123"))
+
+
+class GeneratedPasswordTest(SimpleTestCase):
+
+    def test_passwords_are_long_and_random(self):
+        passwords = {generate_password() for _ in range(200)}
+        self.assertEqual(len(passwords), 200)
+        self.assertTrue(all(len(password) >= 14 for password in passwords))
+
+
+class RoleLoginTest(TestCase):
 
     def setUp(self):
         self.student = Student.objects.create(
@@ -85,41 +177,22 @@ class DemoRoleLoginTest(TestCase):
             department="Computer",
             role="HOD",
         )
-        call_command("sync_login_credentials")
+        call_command("sync_login_credentials", stdout=StringIO())
         self.student.refresh_from_db()
 
-    def test_demo_urls_prefill_role_credentials(self):
-        student_page = self.client.get("/login/as/student/")
-        self.assertEqual(student_page.status_code, 200)
-        self.assertContains(student_page, f'value="{self.student.roll_number}"')
-        self.assertContains(student_page, "Signing in as Student")
+    def login_as(self, username):
+        self.client.force_login(User.objects.get(username=username))
 
-        teacher_page = self.client.get("/login/as/teacher/")
-        self.assertContains(teacher_page, 'value="T901"')
+    def test_demo_login_urls_are_gone(self):
+        for role in ("student", "teacher", "hod", "supervisor", "superuser"):
+            self.assertEqual(self.client.get(f"/login/as/{role}/").status_code, 404)
+        self.assertNotIn("_auth_user_id", self.client.session)
 
-        hod_page = self.client.get("/login/as/hod/")
-        self.assertContains(hod_page, 'value="T902"')
-
-        super_page = self.client.get("/login/as/superuser/")
-        self.assertContains(super_page, 'value="Admin"')
-
-        supervisor_page = self.client.get("/login/as/supervisor/")
-        self.assertContains(supervisor_page, 'value="Supervisor"')
-
-    def test_prefilled_credentials_log_in_superuser(self):
-        response = self.client.post(
-            "/login/",
-            {"username": "Admin", "password": "Admin@123"},
-        )
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(
-            int(self.client.session["_auth_user_id"]),
-            User.objects.get(username="Admin").pk,
-        )
-
-    def test_unknown_demo_role_is_404(self):
-        response = self.client.get("/login/as/dean/")
-        self.assertEqual(response.status_code, 404)
+    def test_login_page_never_prefills_credentials(self):
+        response = self.client.get("/login/?username=Admin&password=secret")
+        self.assertNotContains(response, 'value="Admin"')
+        self.assertNotContains(response, 'value="secret"')
+        self.assertNotContains(response, ".submit()")
 
     def test_login_page_hides_role_passwords(self):
         response = self.client.get("/login/")
@@ -135,7 +208,7 @@ class DemoRoleLoginTest(TestCase):
         self.assertEqual(self.client.get("/register/").status_code, 404)
 
     def test_teacher_home_goes_to_teacher_dashboard(self):
-        self.client.login(username="T901", password="Teacher@123")
+        self.login_as("T901")
         response = self.client.get("/")
         self.assertRedirects(response, "/teachers/dashboard/")
         dashboard = self.client.get("/teachers/dashboard/")
@@ -145,7 +218,7 @@ class DemoRoleLoginTest(TestCase):
         self.assertNotContains(dashboard, "Profile Association Required")
 
     def test_hod_home_goes_to_teacher_dashboard(self):
-        self.client.login(username="T902", password="HOD@123")
+        self.login_as("T902")
         response = self.client.get("/")
         self.assertRedirects(response, "/teachers/dashboard/")
         dashboard = self.client.get("/teachers/dashboard/")
@@ -154,7 +227,7 @@ class DemoRoleLoginTest(TestCase):
         self.assertContains(dashboard, "Faculty")
 
     def test_admin_home_shows_admin_dashboard(self):
-        self.client.login(username="Admin", password="Admin@123")
+        self.login_as("Admin")
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Administrative Controls")
@@ -163,10 +236,7 @@ class DemoRoleLoginTest(TestCase):
         self.assertNotContains(response, "Profile Association Required")
 
     def test_student_home_shows_student_dashboard(self):
-        self.client.login(
-            username=self.student.roll_number,
-            password=Student.DEFAULT_PASSWORD,
-        )
+        self.login_as(self.student.roll_number)
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Current Semester")
@@ -177,7 +247,7 @@ class DemoRoleLoginTest(TestCase):
         self.assertNotContains(response, "Profile Association Required")
 
     def test_supervisor_is_limited_to_result_phase(self):
-        self.client.login(username="Supervisor", password="Supervisor@123")
+        self.login_as("Supervisor")
         supervisor = User.objects.get(username="Supervisor")
         self.assertFalse(supervisor.is_staff)
         self.assertFalse(supervisor.is_superuser)
@@ -284,21 +354,58 @@ class RailwayDatabaseConfigTest(SimpleTestCase):
         self.assertNotIn("OPTIONS", config)
 
 
-class RailwaySecretKeyTest(SimpleTestCase):
+class SecretKeyTest(SimpleTestCase):
 
-    def test_explicit_secret_key_wins(self):
-        from config.secrets import resolve_secret_key
-        env = {"SECRET_KEY": "from-dashboard"}.get
-        self.assertEqual(resolve_secret_key(env), "from-dashboard")
+    def test_private_key_is_used(self):
+        key = "k" * 50
+        self.assertEqual(resolve_secret_key({"SECRET_KEY": key}.get), key)
 
-    def test_railway_project_id_derives_stable_key(self):
-        from config.secrets import resolve_secret_key
-        env = {"RAILWAY_PROJECT_ID": "proj-123"}.get
-        first = resolve_secret_key(env)
-        second = resolve_secret_key(env)
-        self.assertTrue(first.startswith("railway-"))
-        self.assertEqual(first, second)
-        self.assertNotEqual(first, resolve_secret_key({"RAILWAY_PROJECT_ID": "other"}.get))
+    def test_missing_or_public_keys_are_refused(self):
+        for env in (
+            {},
+            {"SECRET_KEY": ""},
+            {"SECRET_KEY": "change-me"},
+            {"SECRET_KEY": "django-insecure-" + "k" * 50},
+            {"RAILWAY_PROJECT_ID": "proj-123"},
+        ):
+            with self.subTest(env=env), self.assertRaises(ImproperlyConfigured):
+                resolve_secret_key(env.get)
+
+
+class SettingsFromEnvTest(SimpleTestCase):
+    """Load the real settings in a new process, ignoring the local .env file."""
+
+    SCRIPT = (
+        "import dotenv, json; dotenv.load_dotenv = lambda *a, **k: False\n"
+        "from config import settings as s\n"
+        "print(json.dumps([s.DEBUG, s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE]))"
+    )
+
+    def load(self, **values):
+        env = {
+            key: value for key, value in os.environ.items()
+            if key not in ("DEBUG", "SECRET_KEY") and not key.startswith("RAILWAY_")
+        }
+        return subprocess.run(
+            [sys.executable, "-c", self.SCRIPT],
+            cwd=settings.BASE_DIR, env={**env, **values},
+            capture_output=True, text=True, timeout=60,
+        )
+
+    def test_debug_is_off_and_cookies_secure_by_default(self):
+        result = self.load(SECRET_KEY="k" * 50)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), [False, True, True])
+
+    def test_debug_can_be_turned_on_for_local_http(self):
+        result = self.load(SECRET_KEY="k" * 50, DEBUG="True")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), [True, False, False])
+
+    def test_site_does_not_start_without_secret_key(self):
+        result = self.load()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("SECRET_KEY is not set", result.stderr)
 
 
 class StaticAssetsTest(SimpleTestCase):
@@ -344,20 +451,3 @@ class DjangoAdminUiTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "field-salary")
         self.assertContains(response, "field-status")
-
-
-class LoginPdfSiteUrlTest(SimpleTestCase):
-
-    def test_default_one_click_url_is_live_railway(self):
-        from export_login_details import LIVE_SITE_URL, resolve_site_url
-        self.assertEqual(
-            resolve_site_url(lambda name, default=None: None),
-            LIVE_SITE_URL,
-        )
-        self.assertTrue(LIVE_SITE_URL.startswith("https://"))
-        self.assertIn("up.railway.app", LIVE_SITE_URL)
-
-    def test_site_url_env_overrides_live_default(self):
-        from export_login_details import resolve_site_url
-        env = {"SITE_URL": "http://127.0.0.1:8000/"}.get
-        self.assertEqual(resolve_site_url(env), "http://127.0.0.1:8000")

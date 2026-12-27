@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.db import models
 from django.db import transaction
 from django.http import HttpResponse
+from django.views.decorators.http import require_POST
 from decimal import Decimal
 
 from students.models import Student
@@ -554,6 +555,7 @@ def admin_review_subject_results(request, subject_id):
 
 
 @login_required
+@require_POST
 def admin_approve_subject_results(request, subject_id):
     if not is_supervisor(request.user):
         raise PermissionDenied("Only supervisors can approve results.")

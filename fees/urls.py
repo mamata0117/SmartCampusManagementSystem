@@ -33,6 +33,12 @@ urlpatterns = [
     ),
 
     path(
+        "payment/<int:payment_id>/receipt/",
+        views.payment_receipt,
+        name="payment_receipt"
+    ),
+
+    path(
         "structures/add/",
         views.fee_structure_create,
         name="fee_structure_add"

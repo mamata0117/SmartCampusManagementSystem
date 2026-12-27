@@ -20,9 +20,9 @@ class TeacherForm(forms.ModelForm):
         required=False
     )
     password = forms.CharField(
-        widget=forms.PasswordInput(attrs={"class": "form-control form-control-sm", "placeholder": "Leave blank for role default"}),
+        widget=forms.PasswordInput(attrs={"class": "form-control form-control-sm", "placeholder": "Leave blank to generate one"}),
         required=False,
-        help_text="If blank, default password is 'Role@123' (e.g. Teacher@123)."
+        help_text="If blank, a random password is generated and shown once."
     )
 
     class Meta:
@@ -59,6 +59,9 @@ class TeacherForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.hod = hod
         self._original_role = self.instance.role if self.instance.pk else None
+        if self.instance.pk:
+            self.fields["password"].widget.attrs["placeholder"] = "Leave blank to keep current"
+            self.fields["password"].help_text = "If blank, the password is unchanged."
         self.fields["date_of_birth"].required = False
         self.fields["date_of_birth"].input_formats = ["%Y-%m-%d"]
         if not hod:

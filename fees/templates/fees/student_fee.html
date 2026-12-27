@@ -193,6 +193,9 @@
                                             {% else %}
                                                 —
                                             {% endif %}
+                                            {% if payment.payment_proof %}
+                                                <a href="{% url 'fees:payment_receipt' payment_id=payment.pk %}" target="_blank" class="d-block small">View receipt</a>
+                                            {% endif %}
                                         </td>
                                         <td>
                                             {% if payment.status == "APPROVED" %}

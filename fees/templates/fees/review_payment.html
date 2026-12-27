@@ -70,18 +70,18 @@
             <div class="card-body">
                 {% if payment.payment_proof %}
                     <div class="mb-3">
-                        <a href="{{ payment.payment_proof.url }}" target="_blank" class="secondarybutton text-decoration-none">
+                        <a href="{% url 'fees:payment_receipt' payment_id=payment.pk %}" target="_blank" class="secondarybutton text-decoration-none">
                             <i class="bi bi-cloud-arrow-down-fill"></i> Download / View Attachment
                         </a>
                     </div>
-                    {% if payment.payment_proof.url|lower|slice:"-4:" == ".png" or payment.payment_proof.url|lower|slice:"-4:" == ".jpg" or payment.payment_proof.url|lower|slice:"-5:" == ".jpeg" or payment.payment_proof.url|lower|slice:"-4:" == ".gif" %}
+                    {% if payment.payment_proof.name|lower|slice:"-4:" != ".pdf" %}
                         <div class="border rounded p-2 text-center bg-light">
-                            <img src="{{ payment.payment_proof.url }}" alt="Receipt copy upload" class="img-fluid" style="max-height: 350px; border-radius: 8px;">
+                            <img src="{% url 'fees:payment_receipt' payment_id=payment.pk %}" alt="Receipt copy upload" class="img-fluid" style="max-height: 350px; border-radius: 8px;">
                         </div>
                     {% else %}
                         <div class="alert alert-secondary p-3 mt-2 text-center small">
                             <i class="bi bi-file-earmark-richtext d-block mb-1" style="font-size: 1.5rem;"></i>
-                            PDF, Doc, or non-image format uploaded. Open attachment above to inspect.
+                            PDF uploaded. Open attachment above to inspect.
                         </div>
                     {% endif %}
                 {% else %}

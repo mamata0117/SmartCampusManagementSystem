@@ -1,6 +1,7 @@
 from django import forms
 
 from .models import Payment
+from .receipts import ACCEPT, receipt_content_type
 
 
 class PaymentForm(forms.ModelForm):
@@ -51,6 +52,7 @@ class PaymentForm(forms.ModelForm):
             "payment_proof": forms.FileInput(
                 attrs={
                     "class": "form-control",
+                    "accept": ACCEPT,
                 }
             ),
         }
@@ -80,6 +82,17 @@ class PaymentForm(forms.ModelForm):
             )
 
         return amount
+
+    def clean_payment_proof(self):
+
+        proof = self.cleaned_data.get("payment_proof")
+
+        if proof and receipt_content_type(proof.name, proof) is None:
+            raise forms.ValidationError(
+                "Upload a PDF or an image (JPG, PNG, GIF or WebP)."
+            )
+
+        return proof
 
     def clean(self):
 
@@ -122,4 +135,5 @@ class FeeStructureForm(forms.ModelForm):
             "exam_fee": forms.NumberInput(attrs={"class": "form-control", "min": "0", "placeholder": "0.00"}),
             "lab_fee": forms.NumberInput(attrs={"class": "form-control", "min": "0", "placeholder": "0.00"}),
             "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
-        }
+        }
+

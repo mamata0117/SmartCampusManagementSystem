@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render, redirect
 from django.core.exceptions import PermissionDenied
@@ -6,6 +7,7 @@ from django.db import transaction
 from django.contrib.auth.models import User, Group
 
 from accounts.context_processors import is_operational_staff
+from accounts.passwords import generate_password
 from students.models import Student
 from results.models import Result
 from .models import Teacher, TeacherAssignment, Subject
@@ -197,6 +199,8 @@ def teacher_list(request):
 
 @login_required
 def teacher_detail(request, teacher_id):
+    if not (_is_admin(request.user) or Teacher.for_user(request.user)):
+        raise PermissionDenied("You do not have permission to view teacher profiles.")
 
     teacher = get_object_or_404(
         Teacher,
@@ -253,12 +257,12 @@ def add_teacher(request):
                 first_name = form.cleaned_data["first_name"]
                 last_name = form.cleaned_data["last_name"]
 
-                username, default_password = Teacher.login_for_role(role, t_id)
-                if not password:
-                    password = default_password
+                generated = not password
+                if generated:
+                    password = generate_password()
 
                 user = User.objects.create_user(
-                    username=username,
+                    username=t_id,
                     email=email,
                     password=password
                 )
@@ -285,6 +289,13 @@ def add_teacher(request):
                         academic_year=academic_year
                     )
 
+                messages.success(request, f"Teacher {first_name} {last_name} was added.")
+                if generated:
+                    messages.warning(
+                        request,
+                        f"Login: {t_id} / {password} "
+                        "- write this password down now, it will not be shown again."
+                    )
                 return redirect("teachers:list")
     else:
         form = TeacherForm(hod=hod)
@@ -328,13 +339,7 @@ def edit_teacher(request, teacher_id):
                     if new_password:
                         user.set_password(new_password)
 
-                    new_username, _ = Teacher.login_for_role(
-                        teacher.role,
-                        teacher.teacher_id,
-                        exclude_user=user,
-                    )
-                    if user.username != new_username:
-                        user.username = new_username
+                    user.username = teacher.teacher_id
                     
                     sup_group, _ = Group.objects.get_or_create(name="Supervisors")
                     if teacher.role == "SUPERVISOR":

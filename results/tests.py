@@ -251,3 +251,22 @@ class ResultWorkflowTestCase(TestCase):
         res.save()
         self.assertEqual(res.internal_marks, Decimal("40.50"))
         self.assertEqual(res.external_marks, Decimal("39.50"))
+
+    def test_approving_results_is_post_only(self):
+        result = Result.objects.create(
+            student=self.student1,
+            subject=self.subject1,
+            internal_marks=Decimal("40.00"),
+            external_marks=Decimal("40.00"),
+            workflow_status="SUBMITTED",
+        )
+        self.client.force_login(User.objects.create_superuser(username="boss"))
+        url = f"/results/subject/{self.subject1.id}/approve/"
+
+        self.assertEqual(self.client.get(url).status_code, 405)
+        result.refresh_from_db()
+        self.assertEqual(result.workflow_status, "SUBMITTED")
+
+        self.assertEqual(self.client.post(url).status_code, 302)
+        result.refresh_from_db()
+        self.assertEqual(result.workflow_status, "APPROVED")

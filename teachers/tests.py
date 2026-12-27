@@ -53,10 +53,10 @@ class TeacherManagementTestCase(TestCase):
             "academic_year": "2082/83",
             "semesters": ["1"],
             "courses": [self.subject1.id, self.subject2.id],
-            "password": ""  # Should default to Teacher@123
-        })
+            "password": ""  # A random one is generated and shown once
+        }, follow=True)
 
-        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, "/teachers/")
 
         # 1. Verify Teacher profile is created
         teacher = Teacher.objects.get(teacher_id="T801")
@@ -71,9 +71,13 @@ class TeacherManagementTestCase(TestCase):
         self.assertIsNotNone(user)
         self.assertEqual(user.username, "T801")
         
-        # Verify default password (Teacher@123) works
-        login_success = self.client.login(username="T801", password="Teacher@123")
-        self.assertTrue(login_success)
+        # Verify the random password is shown once and works
+        shown = [str(m) for m in response.context["messages"] if "Login:" in str(m)]
+        self.assertEqual(len(shown), 1)
+        password = shown[0].split(" / ")[1].split(" ")[0]
+        self.assertFalse(user.check_password("Teacher@123"))
+        self.assertNotContains(self.client.get("/teachers/"), password)
+        self.assertTrue(self.client.login(username="T801", password=password))
 
         # 3. Verify academic course assignments
         assignments = TeacherAssignment.objects.filter(teacher=teacher)
@@ -221,3 +225,35 @@ class TeacherManagementTestCase(TestCase):
         self.client.login(username="T-CIV-010", password="Teacher@123")
         denied = self.client.get("/teachers/add/")
         self.assertEqual(denied.status_code, 403)
+
+    def test_only_staff_and_teachers_can_open_teacher_profiles(self):
+        users = {}
+        for number in (1, 2):
+            users[number] = User.objects.create_user(username=f"T85{number}")
+            Teacher.objects.create(
+                teacher_id=f"T85{number}",
+                user=users[number],
+                first_name="Hari",
+                last_name="Rai",
+                email=f"t85{number}@smartcampus.com",
+                phone="9812345672",
+                department="Civil",
+            )
+        student = Student.objects.create(
+            student_id="C1-070",
+            first_name="Ada",
+            last_name="Lovelace",
+            email="ada70@campus.test",
+            phone="9812345678",
+            department="Computer",
+        )
+
+        self.assertEqual(self.client.get("/teachers/T851/").status_code, 302)
+        self.client.force_login(student.user)
+        self.assertEqual(self.client.get("/teachers/T851/").status_code, 403)
+        # The answer must not reveal which teacher IDs exist.
+        self.assertEqual(self.client.get("/teachers/NOBODY/").status_code, 403)
+
+        for user in (users[1], users[2], self.admin_user):
+            self.client.force_login(user)
+            self.assertEqual(self.client.get("/teachers/T851/").status_code, 200)

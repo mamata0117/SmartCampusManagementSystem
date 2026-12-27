@@ -55,9 +55,14 @@ def student_create(request):
             student = form.save()
             messages.success(
                 request,
-                f"Student {student.first_name} {student.last_name} was registered. "
-                f"Login: {student.login_username()} / {Student.DEFAULT_PASSWORD}"
+                f"Student {student.first_name} {student.last_name} was registered."
             )
+            if student.initial_password:
+                messages.warning(
+                    request,
+                    f"Login: {student.user.username} / {student.initial_password} "
+                    "- write this password down now, it will not be shown again."
+                )
             return redirect("students:list")
         else:
             messages.error(request, "Please correct the errors below.")

@@ -22,11 +22,6 @@
                         <p class="login-lead">Sign in with your campus account</p>
                     </div>
 
-                    {% if autologin %}
-                        <div class="alert alert-info py-2 rounded-3 text-center small mb-3">
-                            Signing in as {{ demo_role_label }} ({{ prefill_username }})…
-                        </div>
-                    {% endif %}
 
                     {% if form.errors %}
                         <div class="alert alert-danger py-2 rounded-3 text-center small mb-3" role="alert">
@@ -46,7 +41,6 @@
                                 id="id_username"
                                 class="forminput"
                                 placeholder="Student roll number or role username"
-                                value="{{ prefill_username|default:'' }}"
                                 autocomplete="username"
                                 required
                                 autofocus
@@ -61,7 +55,6 @@
                                 id="id_password"
                                 class="forminput"
                                 placeholder="Enter your password"
-                                value="{{ prefill_password|default:'' }}"
                                 autocomplete="current-password"
                                 required
                             >
@@ -86,11 +79,5 @@
     </div>
 
 </div>
-
-{% if autologin %}
-<script>
-    document.getElementById("login-form").submit();
-</script>
-{% endif %}
 
 {% endblock %}

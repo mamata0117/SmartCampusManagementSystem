@@ -1,4 +1,4 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from .models import Student
 
 
@@ -79,3 +79,12 @@ class StudentAdmin(admin.ModelAdmin):
             },
         ),
     )
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if obj.initial_password:
+            messages.warning(
+                request,
+                f"Login: {obj.user.username} / {obj.initial_password} "
+                "- write this password down now, it will not be shown again.",
+            )

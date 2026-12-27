@@ -1,4 +1,6 @@
+from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.http import require_GET, require_POST
 from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -9,6 +11,7 @@ from accounts.context_processors import is_operational_staff
 from students.models import Student
 from .forms import PaymentForm, FeeStructureForm
 from .models import FeeStructure, Payment
+from .receipts import receipt_content_type
 
 
 @login_required
@@ -205,6 +208,35 @@ def make_payment(request, student_id):
 
 
 @login_required
+@require_GET
+def payment_receipt(request, payment_id):
+    """Open an uploaded receipt. Only staff and the paying student may see it."""
+    payment = get_object_or_404(Payment.objects.select_related("student"), pk=payment_id)
+    if not (
+        is_operational_staff(request.user)
+        or Student.is_self(request.user, payment.student.student_id)
+    ):
+        raise PermissionDenied("You do not have permission to view this receipt.")
+
+    if not payment.payment_proof:
+        raise Http404("No receipt was uploaded.")
+    try:
+        receipt = payment.payment_proof.open("rb")
+    except FileNotFoundError:
+        raise Http404("The receipt file is missing.")
+
+    content_type = receipt_content_type(payment.payment_proof.name, receipt)
+    if content_type is None:
+        receipt.close()
+        raise Http404("The receipt is not a PDF or an image.")
+
+    response = FileResponse(receipt, content_type=content_type)
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@login_required
 def admin_fee_dashboard(request):
     if not is_operational_staff(request.user):
         raise PermissionDenied("Only administrators can view the fee dashboard.")
@@ -367,6 +399,7 @@ def fee_structure_edit(request, pk):
 
 
 @login_required
+@require_POST
 def fee_structure_toggle_active(request, pk):
     if not is_operational_staff(request.user):
         raise PermissionDenied("Only administrators can manage fee structures.")

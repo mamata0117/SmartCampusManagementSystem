@@ -3,10 +3,14 @@ from django.core.validators import RegexValidator
 from django.db import models
 from django.utils import timezone
 
+from accounts.passwords import generate_password
+
 
 class Student(models.Model):
 
-    DEFAULT_PASSWORD = "Student@123"
+    # Set only on the instance that just created its login account, so the
+    # random password can be shown once. It is never stored.
+    initial_password = None
 
     STATUS_CHOICES = [
         ("ACTIVE", "Active"),
@@ -282,10 +286,11 @@ class Student(models.Model):
             if user is None and self.student_id != username:
                 user = User.objects.filter(username=self.student_id).first()
             if user is None:
+                self.initial_password = generate_password()
                 user = User.objects.create_user(
                     username=username,
                     email=self.email or "",
-                    password=self.DEFAULT_PASSWORD,
+                    password=self.initial_password,
                     first_name=self.first_name,
                     last_name=self.last_name,
                 )

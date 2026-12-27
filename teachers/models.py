@@ -16,12 +16,6 @@ class Teacher(models.Model):
         ("SUPERVISOR", "Supervisor"),
     ]
 
-    ROLE_LOGIN = {
-        "TEACHER": "Teacher@123",
-        "HOD": "HOD@123",
-        "SUPERVISOR": "Supervisor@123",
-    }
-
     STATUS_CHOICES = [
         ("ACTIVE", "Active"),
         ("ON_LEAVE", "On Leave"),
@@ -164,11 +158,6 @@ class Teacher(models.Model):
         if other.role == "SUPERVISOR":
             return False
         return other.department == self.department
-
-    @classmethod
-    def login_for_role(cls, role, teacher_id, exclude_user=None):
-        password = cls.ROLE_LOGIN.get(role, f"{role.title()}@123")
-        return teacher_id, password
 
     @classmethod
     def for_user(cls, user):

@@ -13,12 +13,6 @@ urlpatterns = [
     ),
 
     path(
-        "login/as/<str:role>/",
-        views.demo_login,
-        name="demo_login"
-    ),
-
-    path(
         "login/",
         auth_views.LoginView.as_view(
             template_name="accounts/login.html"

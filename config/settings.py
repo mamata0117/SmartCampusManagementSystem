@@ -17,8 +17,12 @@ def _csv(name, default=""):
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-_default_debug = "False" if os.getenv("RAILWAY_ENVIRONMENT") else "True"
-DEBUG = os.getenv("DEBUG", _default_debug).lower() in ("true", "1", "yes")
+# Off unless .env turns it on.
+DEBUG = os.getenv("DEBUG", "False").strip().lower() in ("true", "1", "yes")
+
+# Send login and CSRF cookies only over HTTPS when debug is off.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 SECRET_KEY = resolve_secret_key(os.getenv)
 
